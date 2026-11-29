@@ -1,0 +1,491 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account | ThreatIntel{% endblock %}
+
+{% block auth_content %}
+
+<style>
+.register-page {
+    min-height: 90vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(37,99,235,.16), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(6,182,212,.12), transparent 35%),
+        #080f1c;
+    border-radius: 18px;
+}
+
+.register-container {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 650px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    background: #101d30;
+    border: 1px solid #263a55;
+    border-radius: 24px;
+    box-shadow: 0 30px 90px rgba(0,0,0,.45);
+}
+
+/* LEFT PANEL */
+
+.register-visual {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg,#112e53,#081426);
+}
+
+.register-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    position: relative;
+    z-index: 1;
+}
+
+.register-brand-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: rgba(56,189,248,.12);
+    border: 1px solid rgba(56,189,248,.35);
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.register-brand-name {
+    color: #fff;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.register-brand-name span { color: #38bdf8; }
+
+.register-tagline {
+    color: #8ba4c2;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+}
+
+.register-visual-content {
+    position: relative;
+    z-index: 1;
+}
+
+.register-label {
+    display: inline-block;
+    padding: 8px 13px;
+    color: #67e8f9;
+    background: rgba(6,182,212,.10);
+    border: 1px solid rgba(6,182,212,.24);
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.register-visual-content h2 {
+    color: #f8fafc;
+    font-size: clamp(30px,4vw,43px);
+    line-height: 1.2;
+    margin: 22px 0 16px;
+}
+
+.register-visual-content h2 span { color: #38bdf8; }
+
+.register-visual-content p {
+    color: #a6b8cf;
+    font-size: 14px;
+    line-height: 1.9;
+    max-width: 380px;
+}
+
+.register-illustration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 30px 0;
+}
+
+.register-orbit {
+    width: 185px;
+    height: 185px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(56,189,248,.25);
+    border-radius: 50%;
+    box-shadow: 0 0 45px rgba(14,165,233,.08);
+}
+
+.register-shield {
+    width: 110px;
+    height: 110px;
+    display: grid;
+    place-items: center;
+    background: rgba(14,165,233,.12);
+    border: 1px solid rgba(56,189,248,.4);
+    border-radius: 30px;
+    font-size: 55px;
+}
+
+.register-visual-footer {
+    color: #718ba9;
+    font-size: 11px;
+}
+
+/* RIGHT PANEL */
+
+.register-form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 45px 52px;
+    background: #111e31;
+}
+
+.register-top-label {
+    color: #38bdf8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.register-heading h1 {
+    color: #f8fafc;
+    font-size: 30px;
+    margin: 0 0 10px;
+}
+
+.register-heading p {
+    color: #91a4bd;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+/* FORM ERRORS */
+
+.register-error {
+    padding: 12px 15px;
+    margin-bottom: 17px;
+    color: #fecaca;
+    background: rgba(239,68,68,.09);
+    border: 1px solid rgba(239,68,68,.25);
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.register-error ul {
+    padding-left: 18px;
+    margin: 5px 0;
+}
+
+.field-error {
+    display: block;
+    color: #f87171;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* INPUTS */
+
+.register-field {
+    margin-bottom: 17px;
+}
+
+.register-field label {
+    display: block;
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.register-input-wrapper { position: relative; }
+
+.register-input-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 49px;
+    padding: 0 15px;
+    color: #f1f5f9;
+    background: #0a1729;
+    border: 1px solid #2a3e59;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+}
+
+.register-input-wrapper input::placeholder { color: #62758e; }
+
+.register-input-wrapper input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56,189,248,.09);
+}
+
+.register-help {
+    color: #718ba9;
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 6px;
+}
+
+/* BUTTON */
+
+.register-button {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+    color: white;
+    background: linear-gradient(110deg,#2563eb,#0891b2);
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.register-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(37,99,235,.25);
+}
+
+.register-login {
+    text-align: center;
+    color: #8fa3bd;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+.register-login a {
+    color: #38bdf8;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.register-login a:hover { text-decoration: underline; }
+
+.register-divider {
+    height: 1px;
+    background: #273950;
+    margin: 22px 0 16px;
+}
+
+.register-protection {
+    text-align: center;
+    color: #8297b1;
+    font-size: 11px;
+}
+
+.register-protection span { color: #34d399; }
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+    .register-container {
+        max-width: 520px;
+        grid-template-columns: 1fr;
+    }
+
+    .register-visual {
+        min-height: 230px;
+        padding: 30px;
+    }
+
+    .register-illustration { display: none; }
+
+    .register-visual-footer { margin-top: 25px; }
+
+    .register-form-panel { padding: 38px 35px; }
+}
+
+@media(max-width:480px) {
+    .register-page { padding: 12px 0; }
+    .register-container { border-radius: 16px; }
+    .register-visual { padding: 25px; }
+    .register-form-panel { padding: 30px 22px; }
+    .register-heading h1 { font-size: 26px; }
+}
+</style>
+
+<div class="register-page">
+
+    <div class="register-container">
+
+        <!-- LEFT BRANDING PANEL -->
+
+        <section class="register-visual">
+
+            <div class="register-brand">
+                <div class="register-brand-icon">🛡️</div>
+                <div>
+                    <div class="register-brand-name">
+                        Threat<span>Intel</span>
+                    </div>
+                    <div class="register-tagline">
+                        SECURITY INTELLIGENCE PLATFORM
+                    </div>
+                </div>
+            </div>
+
+            <div class="register-visual-content">
+
+                <span class="register-label">
+                    JOIN THE SECURITY PLATFORM
+                </span>
+
+                <h2>
+                    Build a safer digital world with
+                    <span>ThreatIntel.</span>
+                </h2>
+
+                <p>
+                    Create your account to access the security dashboard,
+                    analyze IP addresses and URLs, inspect file fingerprints,
+                    and manage indicators of compromise.
+                </p>
+
+            </div>
+
+            <div class="register-illustration">
+                <div class="register-orbit">
+                    <div class="register-shield">🛡️</div>
+                </div>
+            </div>
+
+            <div class="register-visual-footer">
+                © 2026 ThreatIntel. Intelligent Threat Detection System.
+            </div>
+
+        </section>
+
+        <!-- REGISTRATION FORM -->
+
+        <section class="register-form-panel">
+
+            <div class="register-top-label">
+                CREATE YOUR ACCOUNT
+            </div>
+
+            <div class="register-heading">
+                <h1>Get started</h1>
+                <p>Create your account to access your security workspace.</p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="register-error">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- USERNAME -->
+
+                <div class="register-field">
+                    <label for="id_username">Username</label>
+
+                    <div class="register-input-wrapper">
+                        <input
+                            type="text"
+                            name="username"
+                            id="id_username"
+                            placeholder="Choose a username"
+                            value="{{ form.username.value|default:'' }}"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    {% for error in form.username.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="register-field">
+                    <label for="id_password1">Password</label>
+
+                    <div class="register-input-wrapper">
+                        <input
+                            type="password"
+                            name="password1"
+                            id="id_password1"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    {% for error in form.password1.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="register-field">
+                    <label for="id_password2">Confirm Password</label>
+
+                    <div class="register-input-wrapper">
+                        <input
+                            type="password"
+                            name="password2"
+                            id="id_password2"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    {% for error in form.password2.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="register-button">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <div class="register-login">
+                Already have an account?
+                <a href="{% url 'accounts:login' %}">Sign in</a>
+            </div>
+
+            <div class="register-divider"></div>
+
+            <div class="register-protection">
+                <span>●</span>
+                Secure Account Registration
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

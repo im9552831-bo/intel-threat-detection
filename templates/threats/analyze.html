@@ -1,0 +1,767 @@
+
+{% extends "base.html" %}
+
+{% block title %}Threat Analyzer | ThreatIntel{% endblock %}
+{% block page_heading %}Threat Intelligence Analyzer{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   THREAT INTELLIGENCE ANALYZER
+========================================= */
+
+.analyzer-page {
+    color: #f1f5f9;
+    padding-bottom: 30px;
+}
+
+.analyzer-hero {
+    padding: 27px 30px;
+    margin-bottom: 23px;
+    background: linear-gradient(115deg,#142d4d,#10223a 65%,#0c3447);
+    border: 1px solid #294665;
+    border-radius: 17px;
+}
+
+.analyzer-eyebrow {
+    color: #67e8f9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.analyzer-hero h1 {
+    color: #f8fafc;
+    font-size: 27px;
+    margin: 12px 0 8px;
+}
+
+.analyzer-hero p {
+    color: #a7bad1;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.analyzer-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.2fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.analyzer-panel {
+    padding: 24px;
+    background: #111e31;
+    border: 1px solid #263a55;
+    border-radius: 15px;
+    min-width: 0;
+}
+
+.analyzer-panel-heading {
+    margin-bottom: 22px;
+}
+
+.analyzer-panel-heading h2 {
+    color: #f1f5f9;
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.analyzer-panel-heading p {
+    color: #8194ad;
+    font-size: 11px;
+    margin: 0;
+}
+
+.analyzer-field {
+    margin-bottom: 20px;
+}
+
+.analyzer-field label {
+    display: block;
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.analyzer-field select,
+.analyzer-field input {
+    width: 100%;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    color: #f1f5f9;
+    background: #0a1729;
+    border: 1px solid #2a3e59;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.analyzer-field select:focus,
+.analyzer-field input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56,189,248,.09);
+}
+
+.analyzer-field input::placeholder {
+    color: #62758e;
+}
+
+.analyzer-hint {
+    color: #718ba9;
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.analyzer-submit {
+    width: 100%;
+    height: 51px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #fff;
+    background: linear-gradient(110deg,#2563eb,#0891b2);
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.analyzer-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(37,99,235,.28);
+}
+
+.analyzer-message {
+    padding: 13px 15px;
+    margin-bottom: 17px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.analyzer-error {
+    color: #fecaca;
+    background: rgba(239,68,68,.09);
+    border: 1px solid rgba(239,68,68,.25);
+}
+
+.analyzer-success {
+    color: #a7f3d0;
+    background: rgba(16,185,129,.09);
+    border: 1px solid rgba(16,185,129,.25);
+}
+
+/* RESULT PANEL */
+
+.result-empty {
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.result-empty-icon {
+    width: 70px;
+    height: 70px;
+    display: grid;
+    place-items: center;
+    color: #67e8f9;
+    background: rgba(6,182,212,.10);
+    border: 1px solid rgba(6,182,212,.22);
+    border-radius: 20px;
+    font-size: 29px;
+    margin-bottom: 19px;
+}
+
+.result-empty h3 {
+    color: #e2e8f0;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.result-empty p {
+    max-width: 290px;
+    color: #8194ad;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #263a55;
+    margin-bottom: 18px;
+}
+
+.result-header h3 {
+    color: #f1f5f9;
+    font-size: 15px;
+    margin: 0;
+}
+
+.result-label {
+    color: #67e8f9;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.result-indicator {
+    padding: 14px;
+    margin-bottom: 18px;
+    background: #0b1728;
+    border: 1px solid #263a55;
+    border-radius: 10px;
+}
+
+.result-indicator small {
+    display: block;
+    color: #8194ad;
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.result-indicator strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 13px;
+    word-break: break-all;
+}
+
+/* RESULT STATUS */
+
+.result-status {
+    padding: 17px;
+    margin-bottom: 18px;
+    background: #0b1728;
+    border: 1px solid #263a55;
+    border-radius: 11px;
+}
+
+.result-status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.result-status-top span:first-child {
+    color: #91a4bd;
+    font-size: 11px;
+}
+
+.result-status strong {
+    font-size: 15px;
+}
+
+.result-status p {
+    color: #8194ad;
+    font-size: 10px;
+    margin: 9px 0 0;
+}
+
+.result-score {
+    color: #67e8f9;
+    font-size: 25px !important;
+    font-weight: 800;
+}
+
+.severity-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.severity-critical {
+    color: #fca5a5;
+    background: rgba(239,68,68,.14);
+}
+
+.severity-high {
+    color: #fdba74;
+    background: rgba(249,115,22,.14);
+}
+
+.severity-medium {
+    color: #fcd34d;
+    background: rgba(245,158,11,.14);
+}
+
+.severity-low {
+    color: #6ee7b7;
+    background: rgba(16,185,129,.14);
+}
+
+.severity-informational {
+    color: #93c5fd;
+    background: rgba(59,130,246,.14);
+}
+
+/* RESULT DETAILS */
+
+.result-details {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+    margin-bottom: 20px;
+}
+
+.detail-card {
+    padding: 13px;
+    background: #0b1728;
+    border: 1px solid #263a55;
+    border-radius: 9px;
+}
+
+.detail-card small {
+    display: block;
+    color: #8194ad;
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.detail-card strong {
+    color: #dbeafe;
+    font-size: 12px;
+    word-break: break-word;
+}
+
+/* FINDINGS */
+
+.result-subheading {
+    color: #e2e8f0;
+    font-size: 12px;
+    margin: 20px 0 12px;
+}
+
+.finding-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.finding-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px;
+    background: #0b1728;
+    border: 1px solid #263a55;
+    border-radius: 9px;
+    color: #cbd5e1;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.finding-dot {
+    color: #fbbf24;
+    font-size: 14px;
+}
+
+/* IOC MATCH */
+
+.ioc-match {
+    padding: 16px;
+    margin-top: 18px;
+    background: rgba(239,68,68,.07);
+    border: 1px solid rgba(239,68,68,.3);
+    border-radius: 11px;
+}
+
+.ioc-match h4 {
+    color: #fca5a5;
+    font-size: 13px;
+    margin: 0 0 12px;
+}
+
+.ioc-match p {
+    color: #cbd5e1;
+    font-size: 11px;
+    margin: 7px 0;
+    word-break: break-word;
+}
+
+.ioc-no-match {
+    padding: 13px;
+    margin-top: 18px;
+    color: #a7f3d0;
+    background: rgba(16,185,129,.07);
+    border: 1px solid rgba(16,185,129,.22);
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+/* DISCLAIMER */
+
+.analyzer-disclaimer {
+    padding: 14px 16px;
+    margin-top: 20px;
+    color: #94a3b8;
+    background: rgba(245,158,11,.06);
+    border: 1px solid rgba(245,158,11,.18);
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.analyzer-disclaimer strong {
+    color: #fbbf24;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 950px) {
+    .analyzer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 480px) {
+    .analyzer-hero {
+        padding: 21px;
+    }
+
+    .analyzer-hero h1 {
+        font-size: 22px;
+    }
+
+    .analyzer-panel {
+        padding: 17px;
+    }
+
+    .result-details {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="analyzer-page">
+
+    <!-- PAGE BANNER -->
+    <section class="analyzer-hero">
+        <span class="analyzer-eyebrow">
+            THREAT INTELLIGENCE MODULE
+        </span>
+
+        <h1>Indicator Analysis Center</h1>
+
+        <p>
+            Analyze IP addresses and URLs using configured
+            validation and suspicious-pattern checks.
+        </p>
+    </section>
+
+
+    <div class="analyzer-grid">
+
+        <!-- ANALYSIS FORM -->
+        <section class="analyzer-panel">
+
+            <div class="analyzer-panel-heading">
+                <h2>New Security Analysis</h2>
+                <p>Provide an indicator to begin analysis.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="analyzer-message analyzer-success">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if error %}
+                <div class="analyzer-message analyzer-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="analyzer-field">
+                    <label for="threat_type">Indicator Type</label>
+
+                    <select name="threat_type" id="threat_type" required>
+                        <option value="IP"
+                            {% if request.POST.threat_type == "IP" %}selected{% endif %}>
+                            IP Address
+                        </option>
+
+                        <option value="URL"
+                            {% if request.POST.threat_type == "URL" %}selected{% endif %}>
+                            Website URL
+                        </option>
+                    </select>
+
+                    <div class="analyzer-hint">
+                        Choose the type of indicator you want to inspect.
+                    </div>
+                </div>
+
+                <div class="analyzer-field">
+                    <label for="indicator">Indicator Value</label>
+
+                    <input
+                        type="text"
+                        name="indicator"
+                        id="indicator"
+                        placeholder="Enter an IP address or URL"
+                        value="{{ request.POST.indicator|default:'' }}"
+                        required
+                    >
+
+                    <div class="analyzer-hint" id="indicator-hint">
+                        Example: 8.8.8.8
+                    </div>
+                </div>
+
+                <button type="submit" class="analyzer-submit">
+                    <span>⌕</span>
+                    Analyze Indicator
+                </button>
+
+            </form>
+
+            <div class="analyzer-disclaimer">
+                <strong>Analysis notice:</strong>
+                Results are based on configured validation and
+                heuristic checks. They are not independently verified
+                threat-intelligence verdicts.
+            </div>
+
+        </section>
+
+
+        <!-- ANALYSIS RESULTS -->
+        <section class="analyzer-panel">
+
+            <div class="analyzer-panel-heading">
+                <h2>Analysis Results</h2>
+                <p>Review the latest indicator analysis.</p>
+            </div>
+
+            {% if result %}
+
+                <div class="result-header">
+                    <h3>Analysis Summary</h3>
+                    <span class="result-label">COMPLETED</span>
+                </div>
+
+                <div class="result-indicator">
+                    <small>Analyzed Indicator</small>
+                    <strong>{{ result.indicator }}</strong>
+                </div>
+
+                {% if result.risk_score != None %}
+                <div class="result-status">
+                    <div class="result-status-top">
+                        <span>Risk Score</span>
+                        <strong class="result-score">
+                            {{ result.risk_score }}/100
+                        </strong>
+                    </div>
+
+                    <p>
+                        Heuristic score calculated from configured
+                        URL checks.
+                    </p>
+                </div>
+                {% endif %}
+
+                <div class="result-details">
+
+                    <div class="detail-card">
+                        <small>Indicator Type</small>
+                        <strong>{{ result.threat_type }}</strong>
+                    </div>
+
+                    <div class="detail-card">
+                        <small>Severity</small>
+
+                        {% if result.severity == "Critical" %}
+                            <strong><span class="severity-badge severity-critical">Critical</span></strong>
+                        {% elif result.severity == "High" %}
+                            <strong><span class="severity-badge severity-high">High</span></strong>
+                        {% elif result.severity == "Medium" %}
+                            <strong><span class="severity-badge severity-medium">Medium</span></strong>
+                        {% elif result.severity == "Low" %}
+                            <strong><span class="severity-badge severity-low">Low</span></strong>
+                        {% else %}
+                            <strong><span class="severity-badge severity-informational">{{ result.severity|default:"Informational" }}</span></strong>
+                        {% endif %}
+                    </div>
+
+                    {% if result.ip_version %}
+                    <div class="detail-card">
+                        <small>IP Version</small>
+                        <strong>IPv{{ result.ip_version }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if result.category %}
+                    <div class="detail-card">
+                        <small>IP Category</small>
+                        <strong>{{ result.category }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if result.is_private != None %}
+                    <div class="detail-card">
+                        <small>Private Address</small>
+                        <strong>{{ result.is_private|yesno:"Yes,No" }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if result.is_public != None %}
+                    <div class="detail-card">
+                        <small>Public Address</small>
+                        <strong>{{ result.is_public|yesno:"Yes,No" }}</strong>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- IOC MATCH -->
+                {% if result.ioc_match %}
+
+                    <div class="ioc-match">
+                        <h4>⚠ Known Indicator Match</h4>
+
+                        <p>
+                            <strong>Type:</strong>
+                            {{ result.ioc_match.indicator.get_indicator_type_display }}
+                        </p>
+
+                        <p>
+                            <strong>Value:</strong>
+                            {{ result.ioc_match.indicator.value }}
+                        </p>
+
+                        <p>
+                            <strong>Severity:</strong>
+                            {{ result.ioc_match.indicator.severity }}
+                        </p>
+
+                        <p>
+                            <strong>Source:</strong>
+                            {{ result.ioc_match.indicator.source|default:"Manual Entry" }}
+                        </p>
+                    </div>
+
+                {% elif result.ioc_match == None %}
+
+                    <div class="ioc-no-match">
+                        No matching active IOC was found in your local database.
+                    </div>
+
+                {% endif %}
+
+
+                <!-- FINDINGS -->
+                {% if result.findings %}
+                    <h4 class="result-subheading">Analysis Findings</h4>
+
+                    <div class="finding-list">
+                        {% for finding in result.findings %}
+                            <div class="finding-item">
+                                <span class="finding-dot">●</span>
+                                <span>{{ finding }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+
+                <!-- IP FINDINGS -->
+                {% if result.reputation %}
+                    <h4 class="result-subheading">Reputation Information</h4>
+
+                    <div class="finding-item">
+                        <span class="finding-dot">●</span>
+                        <span>{{ result.reputation }}</span>
+                    </div>
+                {% endif %}
+
+
+                {% if result.description %}
+                    <h4 class="result-subheading">Description</h4>
+
+                    <div class="finding-item">
+                        {{ result.description }}
+                    </div>
+                {% endif %}
+
+                <div class="analyzer-disclaimer">
+                    <strong>Important:</strong>
+                    Severity and risk scores are application-generated
+                    classifications. A result does not confirm that
+                    an indicator is malicious.
+                </div>
+
+            {% else %}
+
+                <div class="result-empty">
+                    <div class="result-empty-icon">⌕</div>
+
+                    <h3>Waiting for Analysis</h3>
+
+                    <p>
+                        Submit an IP address or URL using the analysis
+                        form. Your results will appear here.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const typeField = document.getElementById("threat_type");
+    const indicatorField = document.getElementById("indicator");
+    const hint = document.getElementById("indicator-hint");
+
+    function updateIndicatorHint() {
+
+        if (typeField.value === "IP") {
+            indicatorField.placeholder = "Enter an IP address";
+            hint.textContent = "Example: 8.8.8.8 or 2001:4860:4860::8888";
+        } else {
+            indicatorField.placeholder = "Enter a website URL";
+            hint.textContent = "Example: https://example.com";
+        }
+    }
+
+    typeField.addEventListener("change", updateIndicatorHint);
+    updateIndicatorHint();
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,595 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ThreatIntel | Security Operations{% endblock %}</title>
+
+    <style>
+        :root {
+            --bg: #081321;
+            --sidebar: #0c192b;
+            --surface: #111f33;
+            --surface-light: #172941;
+            --border: #263b55;
+            --text: #e8eff8;
+            --muted: #8fa3bc;
+            --blue: #3b82f6;
+            --cyan: #22d3ee;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* SIDEBAR */
+
+        .app-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .brand {
+            height: 78px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 23px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-logo {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: white;
+            font-size: 21px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2563eb, #0891b2);
+            box-shadow: 0 5px 18px rgba(37, 99, 235, .25);
+        }
+
+        .brand-name {
+            color: #f8fafc;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .brand-name span {
+            color: #38bdf8;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 25px 14px;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            padding: 0 12px;
+            margin: 0 0 12px;
+            color: #647991;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 45px;
+            padding: 0 13px;
+            margin-bottom: 6px;
+            color: #9aadc4;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s ease;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: var(--surface-light);
+        }
+
+        .nav-link.active {
+            color: #ffffff;
+            background: linear-gradient(100deg, rgba(37, 99, 235, .22), rgba(8, 145, 178, .10));
+            border-color: rgba(59, 130, 246, .28);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            padding: 16px 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 9px;
+            background: #13243a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: #1d4ed8;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            overflow: hidden;
+            color: #e2e8f0;
+            font-size: 11px;
+            text-overflow: ellipsis;
+        }
+
+        .user-details small {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 11px;
+            color: #fca5a5;
+            background: rgba(239, 68, 68, .08);
+            border: 1px solid rgba(239, 68, 68, .18);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .logout-button:hover {
+            background: rgba(239, 68, 68, .16);
+        }
+
+        /* MAIN AREA */
+
+        .app-main {
+            min-height: 100vh;
+            margin-left: var(--sidebar-width);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 0 32px;
+            background: rgba(11, 25, 43, .96);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .page-heading {
+            color: #f1f5f9;
+            font-size: 17px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .topbar-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, .08);
+            border: 1px solid rgba(16, 185, 129, .18);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(16, 185, 129, .6);
+        }
+
+        .mobile-menu {
+            display: none;
+            width: 37px;
+            height: 37px;
+            color: white;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 19px;
+        }
+
+        .page-content {
+            width: 100%;
+            max-width: 1700px;
+            padding: 30px 32px;
+            margin: auto;
+        }
+
+        /* DJANGO MESSAGES */
+
+        .messages-container {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            margin-bottom: 10px;
+            border: 1px solid;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .message.success {
+            color: #86efac;
+            background: rgba(22, 163, 74, .10);
+            border-color: rgba(22, 163, 74, .25);
+        }
+
+        .message.error {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, .10);
+            border-color: rgba(220, 38, 38, .25);
+        }
+
+        .message.warning {
+            color: #fcd34d;
+            background: rgba(217, 119, 6, .10);
+            border-color: rgba(217, 119, 6, .25);
+        }
+
+        .message.info {
+            color: #93c5fd;
+            background: rgba(37, 99, 235, .10);
+            border-color: rgba(37, 99, 235, .25);
+        }
+
+        .message-close {
+            color: inherit;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* COMMON ELEMENTS */
+
+        input, select, textarea {
+            font: inherit;
+        }
+
+        button, a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        ::selection {
+            color: white;
+            background: #2563eb;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .app-sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+            }
+
+            .app-sidebar.sidebar-open {
+                transform: translateX(0);
+            }
+
+            .app-main {
+                margin-left: 0;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .page-content {
+                padding: 24px 20px;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 90;
+                background: rgba(0, 0, 0, .6);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                height: 68px;
+                padding: 0 13px;
+            }
+
+            .page-heading {
+                font-size: 14px;
+            }
+
+            .page-subtitle {
+                display: none;
+            }
+
+            .topbar-status {
+                padding: 7px 9px;
+                font-size: 9px;
+            }
+
+            .page-content {
+                padding: 18px 13px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+
+    <aside class="app-sidebar" id="appSidebar">
+
+        <div class="brand">
+            <div class="brand-logo">T</div>
+            <div>
+                <div class="brand-name">Threat<span>Intel</span></div>
+                <span class="brand-caption">THREAT INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+
+            <p class="nav-label">MAIN MENU</p>
+
+            <a href="{% url 'dashboard:home' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <p class="nav-label" style="margin-top: 27px;">THREAT INTELLIGENCE</p>
+
+            <a href="{% url 'threats:analyze' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'analyze' %}active{% endif %}">
+                <span class="nav-icon">⌕</span>
+                IP & URL Analysis
+            </a>
+
+            <a href="{% url 'threats:file_scan' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'file_scan' %}active{% endif %}">
+                <span class="nav-icon">▤</span>
+                File Security Scanner
+            </a>
+
+            <a href="{% url 'threats:ioc' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'ioc' %}active{% endif %}">
+                <span class="nav-icon">◉</span>
+                IOC Management
+            </a>
+
+            <p class="nav-label" style="margin-top: 27px;">MONITORING</p>
+
+            <a href="{% url 'threats:reports' %}"
+               class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                <span class="nav-icon">▧</span>
+                Security Reports
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ request.user.username }}</strong>
+                    <small>Security Analyst</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">
+                    ↪ &nbsp; Sign Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="app-main">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="mobile-menu" id="menuToggle"
+                        type="button" aria-label="Open navigation">
+                    ☰
+                </button>
+
+                <div>
+                    <h1 class="page-heading">
+                        {% block page_heading %}Security Operations{% endblock %}
+                    </h1>
+                    <div class="page-subtitle">
+                        Threat monitoring and intelligence platform
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                SYSTEM ACTIVE
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="message-close"
+                                    onclick="this.parentElement.remove()">
+                                ×
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+
+        </div>
+
+    </main>
+
+{% else %}
+
+    <main>
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="message-close"
+                                onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block auth_content %}{% endblock %}
+    </main>
+
+{% endif %}
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const appSidebar = document.getElementById("appSidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+    function closeSidebar() {
+        if (appSidebar) appSidebar.classList.remove("sidebar-open");
+        if (sidebarOverlay) sidebarOverlay.classList.remove("show");
+    }
+
+    if (menuToggle) {
+        menuToggle.addEventListener("click", function () {
+            appSidebar.classList.toggle("sidebar-open");
+            sidebarOverlay.classList.toggle("show");
+        });
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener("click", closeSidebar);
+    }
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

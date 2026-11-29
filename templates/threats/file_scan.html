@@ -1,0 +1,1238 @@
+
+{% extends "base.html" %}
+
+{% block title %}File Security Scanner | ThreatIntel{% endblock %}
+{% block page_heading %}File Security Scanner{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   FILE SCANNER - PAGE DESIGN
+========================================= */
+
+.file-scanner-page {
+    --fs-bg: #f5f7fb;
+    --fs-card: #ffffff;
+    --fs-text: #172033;
+    --fs-muted: #718096;
+    --fs-border: #e5eaf2;
+    --fs-primary: #2563eb;
+    --fs-primary-dark: #1d4ed8;
+    --fs-radius: 16px;
+    color: var(--fs-text);
+    width: 100%;
+}
+
+.file-scanner-page * {
+    box-sizing: border-box;
+}
+
+.file-scanner-page .fs-heading {
+    margin-bottom: 25px;
+}
+
+.file-scanner-page .fs-eyebrow {
+    color: var(--fs-primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin: 0 0 9px;
+    text-transform: uppercase;
+}
+
+.file-scanner-page h1,
+.file-scanner-page h2,
+.file-scanner-page h3,
+.file-scanner-page p {
+    margin-top: 0;
+}
+
+.file-scanner-page .fs-heading h1 {
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 9px;
+}
+
+.file-scanner-page .fs-heading p:last-child {
+    color: var(--fs-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* STATISTICS */
+
+.file-scanner-page .fs-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 23px;
+}
+
+.file-scanner-page .fs-stat {
+    background: var(--fs-card);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius);
+    padding: 21px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
+}
+
+.file-scanner-page .fs-stat-label {
+    color: var(--fs-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.file-scanner-page .fs-stat-value {
+    color: var(--fs-text);
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.file-scanner-page .fs-stat-note {
+    color: var(--fs-muted);
+    font-size: 11px;
+}
+
+/* PANELS */
+
+.file-scanner-page .fs-panel {
+    background: var(--fs-card);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius);
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .035);
+}
+
+.file-scanner-page .fs-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.file-scanner-page .fs-panel-header h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 7px;
+}
+
+.file-scanner-page .fs-subtitle {
+    color: var(--fs-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* STATUS BADGES */
+
+.file-scanner-page .fs-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    white-space: nowrap;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.file-scanner-page .fs-badge-success {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.file-scanner-page .fs-badge-error {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* UPLOAD AREA */
+
+.file-scanner-page .fs-drop-area {
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 43px 20px;
+    text-align: center;
+    background: #f8faff;
+    transition: .2s ease;
+}
+
+.file-scanner-page .fs-drop-area:hover,
+.file-scanner-page .fs-drop-area.drag-active {
+    border-color: var(--fs-primary);
+    background: #eff6ff;
+}
+
+.file-scanner-page .fs-upload-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 17px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f0ff;
+    color: var(--fs-primary);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.file-scanner-page .fs-drop-area h3 {
+    font-size: 17px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.file-scanner-page .fs-drop-area p {
+    color: var(--fs-muted);
+    font-size: 13px;
+    margin-bottom: 17px;
+}
+
+.file-scanner-page .fs-file-input {
+    display: none;
+}
+
+.file-scanner-page .fs-browse-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fs-primary);
+    color: white;
+    padding: 11px 21px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.file-scanner-page .fs-browse-button:hover {
+    background: var(--fs-primary-dark);
+}
+
+.file-scanner-page .fs-file-limit {
+    margin-top: 15px !important;
+    margin-bottom: 0 !important;
+    font-size: 11px !important;
+}
+
+/* SELECTED FILE */
+
+.file-scanner-page .fs-selected-file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: #f0f7ff;
+    border: 1px solid #cfe2ff;
+    padding: 17px;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.file-scanner-page .fs-selected-file[hidden] {
+    display: none !important;
+}
+
+.file-scanner-page .fs-selected-file h3 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.file-scanner-page .fs-selected-file p {
+    color: var(--fs-muted);
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.file-scanner-page .fs-remove-button {
+    background: #fff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* INFORMATION BOX */
+
+.file-scanner-page .fs-info-box {
+    background: #f8fafc;
+    border: 1px solid var(--fs-border);
+    border-radius: 11px;
+    padding: 17px 19px;
+    margin-top: 21px;
+}
+
+.file-scanner-page .fs-info-box strong {
+    font-size: 13px;
+}
+
+.file-scanner-page .fs-info-box ul {
+    padding-left: 19px;
+    margin: 12px 0 0;
+}
+
+.file-scanner-page .fs-info-box li {
+    color: var(--fs-muted);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* BUTTONS */
+
+.file-scanner-page .fs-primary-button,
+.file-scanner-page .fs-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.file-scanner-page .fs-primary-button {
+    width: 100%;
+    margin-top: 21px;
+    background: var(--fs-primary);
+    color: #fff;
+    border: 1px solid var(--fs-primary);
+}
+
+.file-scanner-page .fs-primary-button:hover {
+    background: var(--fs-primary-dark);
+}
+
+.file-scanner-page .fs-primary-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.file-scanner-page .fs-secondary-button {
+    background: #fff;
+    color: #334155;
+    border: 1px solid var(--fs-border);
+}
+
+.file-scanner-page .fs-processing {
+    color: var(--fs-primary);
+    text-align: center;
+    font-size: 12px;
+    margin: 13px 0 0;
+}
+
+/* RESULTS */
+
+.file-scanner-page .fs-success-box,
+.file-scanner-page .fs-error-box {
+    padding: 16px 18px;
+    border-radius: 11px;
+    margin-bottom: 21px;
+}
+
+.file-scanner-page .fs-success-box {
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.file-scanner-page .fs-error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.file-scanner-page .fs-success-box strong,
+.file-scanner-page .fs-error-box strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.file-scanner-page .fs-success-box p,
+.file-scanner-page .fs-error-box p {
+    font-size: 12px;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+.file-scanner-page .fs-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.file-scanner-page .fs-metadata-item {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid var(--fs-border);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.file-scanner-page .fs-metadata-item span {
+    display: block;
+    color: var(--fs-muted);
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.file-scanner-page .fs-metadata-item strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* HASH */
+
+.file-scanner-page .fs-hash-section {
+    margin-top: 22px;
+    padding: 19px;
+    background: #f8fafc;
+    border: 1px solid var(--fs-border);
+    border-radius: 12px;
+}
+
+.file-scanner-page .fs-hash-value {
+    padding: 14px;
+    background: #eef2f7;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    color: #334155;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    margin: 12px 0;
+}
+
+.file-scanner-page .fs-copy-message {
+    color: #15803d;
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+/* DETAILS */
+
+.file-scanner-page .fs-details {
+    margin-top: 23px;
+}
+
+.file-scanner-page .fs-details h3 {
+    font-size: 16px;
+    margin-bottom: 13px;
+}
+
+.file-scanner-page .fs-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--fs-border);
+    font-size: 12px;
+}
+
+.file-scanner-page .fs-detail-row:last-child {
+    border-bottom: 0;
+}
+
+.file-scanner-page .fs-detail-row span {
+    color: var(--fs-muted);
+}
+
+.file-scanner-page .fs-detail-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* SECURITY NOTICE */
+
+.file-scanner-page .fs-security-notice {
+    margin-top: 21px;
+    padding: 17px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+}
+
+.file-scanner-page .fs-security-notice strong {
+    color: #92400e;
+    font-size: 13px;
+}
+
+.file-scanner-page .fs-security-notice p {
+    color: #92400e;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 8px 0 0;
+}
+
+/* IOC MATCH */
+
+.file-scanner-page .fs-ioc-panel {
+    padding: 17px;
+    border-radius: 11px;
+    margin-bottom: 20px;
+}
+
+.file-scanner-page .fs-ioc-found {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #9f1239;
+}
+
+.file-scanner-page .fs-ioc-clear {
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.file-scanner-page .fs-ioc-panel h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.file-scanner-page .fs-ioc-panel p {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.file-scanner-page .fs-ioc-panel p:last-child {
+    margin-bottom: 0;
+}
+
+/* HISTORY */
+
+.file-scanner-page .fs-history-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.file-scanner-page .fs-history-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid var(--fs-border);
+    border-radius: 9px;
+    font-size: 12px;
+    outline: none;
+    background: #fff;
+    color: var(--fs-text);
+}
+
+.file-scanner-page .fs-history-search input:focus {
+    border-color: var(--fs-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+.file-scanner-page .fs-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.file-scanner-page .fs-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.file-scanner-page .fs-history-table th {
+    background: #f8fafc;
+    color: #64748b;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    padding: 13px;
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.file-scanner-page .fs-history-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--fs-border);
+    font-size: 11px;
+    color: #475569;
+    vertical-align: middle;
+}
+
+.file-scanner-page .fs-history-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.file-scanner-page .fs-history-table td strong {
+    color: var(--fs-text);
+}
+
+.file-scanner-page .fs-history-hash {
+    font-family: Consolas, monospace;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.file-scanner-page .fs-empty-history {
+    text-align: center;
+    padding: 30px !important;
+    color: var(--fs-muted) !important;
+}
+
+.file-scanner-page .fs-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.file-scanner-page .fs-pagination a {
+    text-decoration: none;
+    color: var(--fs-primary);
+    font-weight: 700;
+}
+
+.file-scanner-page .fs-pagination .disabled {
+    color: #a0aec0;
+}
+
+.file-scanner-page .fs-page-number {
+    color: var(--fs-muted);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .file-scanner-page .fs-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .file-scanner-page .fs-stat {
+        padding: 17px;
+    }
+
+    .file-scanner-page .fs-panel {
+        padding: 18px;
+    }
+
+    .file-scanner-page .fs-metadata {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .file-scanner-page .fs-panel-header {
+        flex-direction: column;
+    }
+
+    .file-scanner-page .fs-history-search {
+        flex-wrap: wrap;
+    }
+
+    .file-scanner-page .fs-history-search input {
+        flex-basis: 100%;
+    }
+
+    .file-scanner-page .fs-selected-file {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .file-scanner-page .fs-drop-area {
+        padding: 30px 14px;
+    }
+}
+</style>
+
+<div class="file-scanner-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="fs-heading">
+        <p class="fs-eyebrow">FILE INTELLIGENCE MODULE</p>
+        <h1>File Security Scanner</h1>
+        <p>
+            Calculate SHA-256 fingerprints, inspect file metadata,
+            and compare file hashes against your stored IoC records.
+        </p>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="fs-stats">
+
+        <div class="fs-stat">
+            <p class="fs-stat-label">Analysis Method</p>
+            <h3 class="fs-stat-value">SHA-256</h3>
+            <span class="fs-stat-note">Cryptographic fingerprint</span>
+        </div>
+
+        <div class="fs-stat">
+            <p class="fs-stat-label">Maximum Upload</p>
+            <h3 class="fs-stat-value">10 MB</h3>
+            <span class="fs-stat-note">Application upload limit</span>
+        </div>
+
+        <div class="fs-stat">
+            <p class="fs-stat-label">Processing Engine</p>
+            <h3 class="fs-stat-value">Active</h3>
+            <span class="fs-stat-note">Local file processing</span>
+        </div>
+
+    </div>
+
+    <!-- UPLOAD PANEL -->
+    <section class="fs-panel">
+
+        <div class="fs-panel-header">
+            <div>
+                <p class="fs-eyebrow">UPLOAD CENTER</p>
+                <h2>Upload File for Analysis</h2>
+                <p class="fs-subtitle">
+                    Select a file to calculate its SHA-256 fingerprint.
+                </p>
+            </div>
+            <span class="fs-badge">READY</span>
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="fileScanForm">
+
+            {% csrf_token %}
+
+            <div class="fs-drop-area" id="dropArea">
+
+                <div class="fs-upload-icon">↑</div>
+
+                <h3>Choose a file to analyze</h3>
+                <p>Drag and drop your file here or browse your device</p>
+
+                <label for="file" class="fs-browse-button">
+                    Browse Files
+                </label>
+
+                <input
+                    type="file"
+                    name="file"
+                    id="file"
+                    required
+                    class="fs-file-input"
+                >
+
+                <p class="fs-file-limit">
+                    Maximum file size: 10 MB
+                </p>
+
+            </div>
+
+            <!-- SELECTED FILE -->
+            <div class="fs-selected-file" id="selectedFileCard" hidden>
+                <div>
+                    <p class="fs-eyebrow">SELECTED FILE</p>
+                    <h3 id="selectedFileName">No file selected</h3>
+                    <p id="fileInfo"></p>
+                </div>
+
+                <button type="button"
+                        id="removeFile"
+                        class="fs-remove-button">
+                    Remove File
+                </button>
+            </div>
+
+            <!-- PROCESSING INFORMATION -->
+            <div class="fs-info-box">
+                <strong>What this process performs</strong>
+                <ul>
+                    <li>SHA-256 cryptographic hash calculation</li>
+                    <li>File name and size inspection</li>
+                    <li>Basic file type metadata collection</li>
+                    <li>Comparison with stored file-hash IoCs</li>
+                    <li>Scan record storage in the database</li>
+                </ul>
+            </div>
+
+            <button type="submit"
+                    class="fs-primary-button"
+                    id="scanButton">
+                Calculate SHA-256 Hash
+            </button>
+
+            <p class="fs-processing" id="processingMessage" hidden>
+                Processing file. Please wait...
+            </p>
+
+        </form>
+    </section>
+
+    <!-- ANALYSIS RESULTS -->
+    {% if result %}
+
+    <section class="fs-panel">
+
+        <div class="fs-panel-header">
+            <div>
+                <p class="fs-eyebrow">FILE ANALYSIS REPORT</p>
+                <h2>Analysis Results</h2>
+            </div>
+
+            {% if result.success %}
+                <span class="fs-badge fs-badge-success">SUCCESS</span>
+            {% else %}
+                <span class="fs-badge fs-badge-error">ERROR</span>
+            {% endif %}
+        </div>
+
+        {% if result.success %}
+
+            <div class="fs-success-box">
+                <strong>✓ File Processing Completed</strong>
+                <p>{{ result.message }}</p>
+            </div>
+
+            <!-- FILE METADATA -->
+            <div class="fs-metadata">
+
+                <div class="fs-metadata-item">
+                    <span>File Name</span>
+                    <strong>{{ result.record.file_name }}</strong>
+                </div>
+
+                <div class="fs-metadata-item">
+                    <span>File Size</span>
+                    <strong>{{ result.record.file_size }} bytes</strong>
+                </div>
+
+                <div class="fs-metadata-item">
+                    <span>File Type</span>
+                    <strong>{{ result.record.file_type }}</strong>
+                </div>
+
+                <div class="fs-metadata-item">
+                    <span>Processing Status</span>
+                    <strong>{{ result.record.scan_status }}</strong>
+                </div>
+
+            </div>
+
+            <!-- HASH RESULT -->
+            <div class="fs-hash-section">
+
+                <p class="fs-eyebrow">SHA-256 FINGERPRINT</p>
+
+                <div class="fs-hash-value" id="hashValue">{{ result.record.file_hash }}</div>
+
+                <button type="button"
+                        class="fs-secondary-button"
+                        id="copyHashButton">
+                    Copy SHA-256 Hash
+                </button>
+
+                <p id="copyMessage" class="fs-copy-message" hidden>
+                    Hash copied successfully.
+                </p>
+
+            </div>
+
+            <!-- IoC MATCH -->
+            {% if result.ioc_match %}
+
+                <div class="fs-ioc-panel
+                    {% if result.ioc_match.matched %}
+                        fs-ioc-found
+                    {% else %}
+                        fs-ioc-clear
+                    {% endif %}">
+
+                    {% if result.ioc_match.matched %}
+
+                        <h3>⚠ File Hash IoC Match Found</h3>
+                        <p>{{ result.ioc_match.message }}</p>
+
+                        <p>
+                            <strong>SHA-256:</strong>
+                            {{ result.ioc_match.indicator.value }}
+                        </p>
+
+                        <p>
+                            <strong>Type:</strong>
+                            {{ result.ioc_match.indicator.get_indicator_type_display }}
+                        </p>
+
+                        <p>
+                            <strong>Severity:</strong>
+                            {{ result.ioc_match.indicator.severity }}
+                        </p>
+
+                        <p>
+                            <strong>Source:</strong>
+                            {{ result.ioc_match.indicator.source|default:"Manual Entry" }}
+                        </p>
+
+                    {% else %}
+
+                        <h3>No Active File Hash IoC Match</h3>
+                        <p>{{ result.ioc_match.message }}</p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- FILE SUMMARY -->
+            <div class="fs-details">
+
+                <h3>File Analysis Summary</h3>
+
+                <div class="fs-detail-row">
+                    <span>File Name</span>
+                    <strong>{{ result.record.file_name }}</strong>
+                </div>
+
+                <div class="fs-detail-row">
+                    <span>File Size</span>
+                    <strong>{{ result.record.file_size }} bytes</strong>
+                </div>
+
+                <div class="fs-detail-row">
+                    <span>File Type</span>
+                    <strong>{{ result.record.file_type }}</strong>
+                </div>
+
+                <div class="fs-detail-row">
+                    <span>SHA-256</span>
+                    <strong>Calculated</strong>
+                </div>
+
+                <div class="fs-detail-row">
+                    <span>Malware Verification</span>
+                    <strong>Not Performed</strong>
+                </div>
+
+            </div>
+
+            <!-- SECURITY NOTICE -->
+            <div class="fs-security-notice">
+                <strong>Security Information</strong>
+                <p>
+                    SHA-256 hashing creates a unique file fingerprint.
+                    This operation does not inspect file contents for
+                    malware and does not confirm whether a file is safe
+                    or malicious.
+                </p>
+            </div>
+
+        {% else %}
+
+            <div class="fs-error-box">
+                <strong>File Processing Failed</strong>
+                <p>{{ result.message }}</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <!-- FILE SCAN HISTORY -->
+    <section class="fs-panel">
+
+        <div class="fs-panel-header">
+            <div>
+                <p class="fs-eyebrow">FILE DATABASE</p>
+                <h2>File Scan History</h2>
+                <p class="fs-subtitle">
+                    Review previously calculated SHA-256 fingerprints.
+                </p>
+            </div>
+
+            <span class="fs-badge">
+                {{ total_file_scans }} RECORDS
+            </span>
+        </div>
+
+        <!-- SEARCH -->
+        <form method="GET" class="fs-history-search">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search file name or SHA-256 hash..."
+            >
+
+            <button type="submit" class="fs-primary-button"
+                    style="width:auto; margin:0;">
+                Search
+            </button>
+
+            {% if search %}
+                <a href="{% url 'threats:file_scan' %}"
+                   class="fs-secondary-button">
+                    Clear
+                </a>
+            {% endif %}
+
+        </form>
+
+        <!-- HISTORY TABLE -->
+        <div class="fs-table-wrap">
+
+            <table class="fs-history-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>File Name</th>
+                        <th>SHA-256 Fingerprint</th>
+                        <th>File Size</th>
+                        <th>File Type</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for file in file_scans %}
+
+                    <tr>
+
+                        <td>
+                            {{ forloop.counter0|add:page_obj.start_index }}
+                        </td>
+
+                        <td>
+                            <strong>{{ file.file_name }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="fs-history-hash">
+                                {{ file.file_hash }}
+                            </span>
+                        </td>
+
+                        <td>{{ file.file_size|filesizeformat }}</td>
+
+                        <td>{{ file.file_type }}</td>
+
+                        <td>
+                            <span class="fs-badge">
+                                {{ file.scan_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ file.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="fs-empty-history">
+                            No file scan records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj.has_other_pages %}
+
+        <div class="fs-pagination">
+
+            {% if page_obj.has_previous %}
+                <a href="?search={{ search|urlencode }}&page={{ page_obj.previous_page_number }}">
+                    ← Previous
+                </a>
+            {% else %}
+                <span class="disabled">← Previous</span>
+            {% endif %}
+
+            <span class="fs-page-number">
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?search={{ search|urlencode }}&page={{ page_obj.next_page_number }}">
+                    Next →
+                </a>
+            {% else %}
+                <span class="disabled">Next →</span>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fileInput = document.getElementById("file");
+    const fileInfo = document.getElementById("fileInfo");
+    const dropArea = document.getElementById("dropArea");
+
+    const selectedFileCard = document.getElementById("selectedFileCard");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const removeFile = document.getElementById("removeFile");
+
+    const scanButton = document.getElementById("scanButton");
+    const scanForm = document.getElementById("fileScanForm");
+    const processingMessage = document.getElementById("processingMessage");
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + " bytes";
+        if (bytes < 1024 * 1024) {
+            return (bytes / 1024).toFixed(2) + " KB";
+        }
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function displaySelectedFile(file) {
+        if (!file) return;
+
+        if (file.size > MAX_FILE_SIZE) {
+            alert("File size exceeds the 10 MB limit.");
+            fileInput.value = "";
+            selectedFileCard.hidden = true;
+            return;
+        }
+
+        selectedFileCard.hidden = false;
+        selectedFileName.textContent = file.name;
+
+        fileInfo.textContent =
+            formatFileSize(file.size) +
+            " | " +
+            (file.type || "Unknown file type");
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener("change", function () {
+            displaySelectedFile(this.files[0]);
+        });
+    }
+
+    if (removeFile) {
+        removeFile.addEventListener("click", function () {
+            fileInput.value = "";
+            selectedFileCard.hidden = true;
+        });
+    }
+
+    if (dropArea) {
+
+        dropArea.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            dropArea.classList.add("drag-active");
+        });
+
+        dropArea.addEventListener("dragleave", function () {
+            dropArea.classList.remove("drag-active");
+        });
+
+        dropArea.addEventListener("drop", function (event) {
+            event.preventDefault();
+            dropArea.classList.remove("drag-active");
+
+            const files = event.dataTransfer.files;
+
+            if (files.length > 0) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(files[0]);
+                fileInput.files = dataTransfer.files;
+                displaySelectedFile(files[0]);
+            }
+        });
+    }
+
+    if (scanForm) {
+        scanForm.addEventListener("submit", function (event) {
+
+            const file = fileInput.files[0];
+
+            if (!file) {
+                event.preventDefault();
+                alert("Please select a file first.");
+                return;
+            }
+
+            if (file.size > MAX_FILE_SIZE) {
+                event.preventDefault();
+                alert("File size exceeds the 10 MB limit.");
+                return;
+            }
+
+            scanButton.disabled = true;
+            scanButton.textContent = "Processing File...";
+            processingMessage.hidden = false;
+        });
+    }
+
+    const copyHashButton = document.getElementById("copyHashButton");
+
+    if (copyHashButton) {
+        copyHashButton.addEventListener("click", async function () {
+
+            const hashElement = document.getElementById("hashValue");
+            const hash = hashElement.textContent.trim();
+
+            try {
+                await navigator.clipboard.writeText(hash);
+
+                document.getElementById("copyMessage").hidden = false;
+                copyHashButton.textContent = "Copied";
+
+            } catch (error) {
+                alert("Unable to copy automatically. Please select and copy the hash.");
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

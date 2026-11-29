@@ -1,0 +1,1270 @@
+
+{% extends "base.html" %}
+
+{% block title %}SOC Dashboard | ThreatIntel{% endblock %}
+{% block page_heading %}Security Operations Center{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   THREATINTEL ADVANCED SOC DASHBOARD
+========================================== */
+
+.dashboard-page {
+    color: #e2e8f0;
+    padding-bottom: 30px;
+}
+
+.dashboard-page * {
+    box-sizing: border-box;
+}
+
+.soc-hero {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: linear-gradient(115deg,#142d4d,#10223a 65%,#0c3447);
+    border: 1px solid #294665;
+    border-radius: 16px;
+}
+
+.soc-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 50px;
+    top: -130px;
+    border: 1px solid rgba(56,189,248,.2);
+    border-radius: 50%;
+    box-shadow: 0 0 0 35px rgba(56,189,248,.035),
+                0 0 0 75px rgba(56,189,248,.025);
+}
+
+.hero-content,.hero-actions {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-eyebrow {
+    color: #67e8f9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.hero-content h1 {
+    color: #fff;
+    font-size: 27px;
+    margin: 12px 0 8px;
+}
+
+.hero-content p {
+    color: #a7bad1;
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 0;
+    max-width: 550px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.soc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 17px;
+    color: white;
+    background: linear-gradient(110deg,#2563eb,#0891b2);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.soc-btn:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37,99,235,.25);
+}
+
+.soc-btn.secondary {
+    color: #dbeafe;
+    background: rgba(255,255,255,.05);
+    border-color: #405774;
+}
+
+/* TOP STATUS */
+
+.soc-status-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 23px;
+}
+
+.soc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: #a7bad1;
+    background: #111e31;
+    border: 1px solid #263a55;
+    border-radius: 7px;
+    font-size: 10px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    background: #34d399;
+    border-radius: 50%;
+    box-shadow: 0 0 9px rgba(52,211,153,.5);
+}
+
+.status-dot.warning {
+    background: #fbbf24;
+    box-shadow: none;
+}
+
+/* SECTION HEADINGS */
+
+.soc-section {
+    margin-top: 27px;
+}
+
+.soc-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.soc-section-heading h2 {
+    color: #f1f5f9;
+    font-size: 16px;
+    margin: 0;
+}
+
+.soc-section-heading p {
+    color: #8194ad;
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+/* KPI CARDS */
+
+.soc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+}
+
+.soc-kpi {
+    position: relative;
+    min-width: 0;
+    padding: 19px;
+    background: linear-gradient(145deg,#14243a,#101d30);
+    border: 1px solid #263a55;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: .2s;
+}
+
+.soc-kpi:hover {
+    transform: translateY(-3px);
+    border-color: #3b82f6;
+}
+
+.soc-kpi::after {
+    content: "";
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    right: -35px;
+    bottom: -40px;
+    border: 1px solid rgba(56,189,248,.12);
+    border-radius: 50%;
+}
+
+.kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.kpi-label {
+    color: #9aacc2;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.kpi-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.kpi-blue { color:#60a5fa; background:rgba(59,130,246,.13); }
+.kpi-cyan { color:#67e8f9; background:rgba(6,182,212,.13); }
+.kpi-red { color:#f87171; background:rgba(239,68,68,.13); }
+.kpi-purple { color:#c4b5fd; background:rgba(139,92,246,.13); }
+.kpi-green { color:#34d399; background:rgba(16,185,129,.13); }
+.kpi-orange { color:#fbbf24; background:rgba(245,158,11,.13); }
+
+.kpi-value {
+    display: block;
+    color: #f8fafc;
+    font-size: 30px;
+    font-weight: 800;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.kpi-caption {
+    color: #71859f;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* PANELS */
+
+.soc-grid-two {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+}
+
+.soc-grid-equal {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+.soc-panel {
+    min-width: 0;
+    padding: 21px;
+    background: #111e31;
+    border: 1px solid #263a55;
+    border-radius: 13px;
+}
+
+.soc-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.soc-panel-header h3 {
+    color: #f1f5f9;
+    font-size: 13px;
+    margin: 0;
+}
+
+.soc-panel-header p {
+    color: #8194ad;
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+.panel-link {
+    color: #38bdf8;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* CHARTS */
+
+.chart-layout {
+    display: grid;
+    grid-template-columns: minmax(140px,1fr) minmax(120px,1fr);
+    align-items: center;
+    gap: 15px;
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 230px;
+    margin: auto;
+}
+
+.chart-canvas-wrap canvas {
+    width: 100%;
+    display: block;
+}
+
+.chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #a9b9cc;
+    font-size: 10px;
+}
+
+.legend-color {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+.legend-item strong {
+    margin-left: auto;
+    color: #f8fafc;
+    font-size: 12px;
+}
+
+.chart-empty {
+    color: #8194ad;
+    text-align: center;
+    font-size: 11px;
+    padding: 35px 10px;
+}
+
+/* TYPE ANALYTICS */
+
+.type-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.type-bar-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #a9b9cc;
+    font-size: 10px;
+}
+
+.type-bar-top strong { color: #f8fafc; }
+
+.type-bar-track {
+    height: 8px;
+    overflow: hidden;
+    background: #26364b;
+    border-radius: 10px;
+}
+
+.type-bar-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#2563eb,#22d3ee);
+    border-radius: 10px;
+    transition: width .8s ease;
+}
+
+/* SEVERITY */
+
+.severity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.severity-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.severity-line {
+    width: 4px;
+    height: 35px;
+    border-radius: 5px;
+}
+
+.severity-row-info { flex: 1; }
+
+.severity-row-info span {
+    display: block;
+    color: #91a4bd;
+    font-size: 10px;
+}
+
+.severity-row-info strong {
+    display: block;
+    color: #f8fafc;
+    font-size: 18px;
+    margin-top: 4px;
+}
+
+.sev-critical { background:#ef4444; }
+.sev-high { background:#f97316; }
+.sev-medium { background:#f59e0b; }
+.sev-low { background:#10b981; }
+
+/* TABLE */
+
+.soc-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.soc-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.soc-table th {
+    padding: 12px 10px;
+    color: #8194ad;
+    background: #0b1728;
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: .5px;
+    border-bottom: 1px solid #263a55;
+}
+
+.soc-table td {
+    padding: 13px 10px;
+    color: #cbd5e1;
+    font-size: 10px;
+    border-bottom: 1px solid #23354b;
+}
+
+.soc-table tbody tr:hover { background: rgba(59,130,246,.045); }
+.soc-table tbody tr:last-child td { border-bottom: 0; }
+
+.indicator-text {
+    display: block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.severity-tag {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.tag-critical { color:#fca5a5; background:rgba(239,68,68,.13); }
+.tag-high { color:#fdba74; background:rgba(249,115,22,.13); }
+.tag-medium { color:#fcd34d; background:rgba(245,158,11,.13); }
+.tag-low { color:#6ee7b7; background:rgba(16,185,129,.13); }
+.tag-other { color:#93c5fd; background:rgba(59,130,246,.13); }
+
+/* QUICK ACTIONS */
+
+.soc-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+}
+
+.soc-action {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 14px 12px;
+    color: inherit;
+    background: #0c192b;
+    border: 1px solid #263a55;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.soc-action:hover {
+    color: inherit;
+    background: #152943;
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+}
+
+.action-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+.action-info { min-width: 0; }
+
+.action-info strong {
+    display: block;
+    color: #e2e8f0;
+    font-size: 10px;
+}
+
+.action-info small {
+    display: block;
+    color: #8194ad;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+/* FILE SCANS */
+
+.soc-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.soc-file {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px;
+    background: #0c192b;
+    border: 1px solid #263a55;
+    border-radius: 9px;
+}
+
+.soc-file-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: #67e8f9;
+    background: rgba(6,182,212,.12);
+    border-radius: 8px;
+}
+
+.soc-file-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.soc-file-info strong {
+    display: block;
+    color: #dbeafe;
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.soc-file-info small {
+    display: block;
+    color: #718ba9;
+    font-size: 9px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+}
+
+.file-status {
+    color: #67e8f9;
+    background: rgba(6,182,212,.10);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 9px;
+}
+
+/* MONITORING */
+
+.monitor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.monitor-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.monitor-symbol {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    color: #67e8f9;
+    background: rgba(6,182,212,.10);
+    border-radius: 8px;
+}
+
+.monitor-info { flex: 1; }
+
+.monitor-info strong {
+    display: block;
+    color: #dbeafe;
+    font-size: 10px;
+}
+
+.monitor-info small {
+    display: block;
+    color: #8194ad;
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+.monitor-state {
+    color: #6ee7b7;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.monitor-state.warning { color: #fbbf24; }
+
+/* EMPTY */
+
+.soc-empty {
+    padding: 30px 15px;
+    text-align: center;
+    color: #8194ad;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+/* FOOTER */
+
+.soc-footer {
+    padding-top: 23px;
+    margin-top: 28px;
+    border-top: 1px solid #263a55;
+    color: #71859f;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .soc-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .soc-grid-two,.soc-grid-equal { grid-template-columns: 1fr; }
+}
+
+@media(max-width:700px) {
+    .soc-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 23px;
+    }
+
+    .hero-content h1 { font-size: 22px; }
+    .hero-actions { width: 100%; }
+    .hero-actions .soc-btn { flex: 1; }
+}
+
+@media(max-width:480px) {
+    .soc-kpi-grid { gap: 9px; }
+    .soc-kpi { padding: 13px; }
+    .kpi-value { font-size: 24px; }
+    .soc-panel { padding: 14px; }
+    .soc-actions { grid-template-columns: 1fr; }
+    .chart-layout { grid-template-columns: 1fr; }
+    .chart-legend { display: grid; grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+<div class="dashboard-page">
+
+    <!-- HERO -->
+    <section class="soc-hero">
+        <div class="hero-content">
+            <span class="hero-eyebrow">THREATINTEL / SECURITY OPERATIONS CENTER</span>
+            <h1>Welcome back, {{ request.user.username }}</h1>
+            <p>
+                Your centralized security workspace for indicator analysis,
+                file fingerprinting, IoC management and threat reporting.
+            </p>
+        </div>
+
+        <div class="hero-actions">
+            <a href="{% url 'threats:analyze' %}" class="soc-btn">
+                + Analyze Indicator
+            </a>
+            <a href="{% url 'threats:reports' %}" class="soc-btn secondary">
+                View Reports →
+            </a>
+        </div>
+    </section>
+
+    <!-- STATUS -->
+    <div class="soc-status-row">
+        <div class="soc-status">
+            <span class="status-dot"></span>
+            Application Dashboard Available
+        </div>
+        <div class="soc-status">
+            <span class="status-dot"></span>
+            Local Analysis Modules
+        </div>
+        <div class="soc-status">
+            <span class="status-dot warning"></span>
+            External Threat Intelligence: Not Connected
+        </div>
+    </div>
+
+    <!-- KPI -->
+    <section class="soc-section">
+        <div class="soc-section-heading">
+            <div>
+                <h2>Security Overview</h2>
+                <p>Summary of recorded security activity</p>
+            </div>
+        </div>
+
+        <div class="soc-kpi-grid">
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Total Indicators</span>
+                    <span class="kpi-icon kpi-blue">◈</span>
+                </div>
+                <strong class="kpi-value">{{ total_threats }}</strong>
+                <div class="kpi-caption">Recorded threat analysis entries</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Critical Indicators</span>
+                    <span class="kpi-icon kpi-red">!</span>
+                </div>
+                <strong class="kpi-value">{{ critical }}</strong>
+                <div class="kpi-caption">Classified as critical</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">IP Addresses</span>
+                    <span class="kpi-icon kpi-purple">⌘</span>
+                </div>
+                <strong class="kpi-value">{{ ip_count }}</strong>
+                <div class="kpi-caption">Recorded IP analyses</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">URLs Analyzed</span>
+                    <span class="kpi-icon kpi-cyan">◎</span>
+                </div>
+                <strong class="kpi-value">{{ url_count }}</strong>
+                <div class="kpi-caption">Recorded URL analyses</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Files Scanned</span>
+                    <span class="kpi-icon kpi-green">▤</span>
+                </div>
+                <strong class="kpi-value">{{ total_files_scanned }}</strong>
+                <div class="kpi-caption">SHA-256 fingerprints generated</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">High Severity</span>
+                    <span class="kpi-icon kpi-orange">▲</span>
+                </div>
+                <strong class="kpi-value">{{ high }}</strong>
+                <div class="kpi-caption">Classified as high severity</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Medium Severity</span>
+                    <span class="kpi-icon kpi-orange">◆</span>
+                </div>
+                <strong class="kpi-value">{{ medium }}</strong>
+                <div class="kpi-caption">Classified as medium severity</div>
+            </div>
+
+            <div class="soc-kpi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Low Severity</span>
+                    <span class="kpi-icon kpi-green">✓</span>
+                </div>
+                <strong class="kpi-value">{{ low }}</strong>
+                <div class="kpi-caption">Classified as low severity</div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="soc-section">
+        <div class="soc-section-heading">
+            <div>
+                <h2>Security Analytics</h2>
+                <p>Visual breakdown of saved analysis records</p>
+            </div>
+        </div>
+
+        <div class="soc-grid-two">
+
+            <!-- SEVERITY DONUT -->
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>Severity Distribution</h3>
+                        <p>Recorded indicators by severity</p>
+                    </div>
+                </div>
+
+                <div id="severity-chart-data"
+                     data-critical="{{ critical|default:0 }}"
+                     data-high="{{ high|default:0 }}"
+                     data-medium="{{ medium|default:0 }}"
+                     data-low="{{ low|default:0 }}"
+                     data-total="{{ total_threats|default:0 }}"
+                     class="chart-layout">
+
+                    <div class="chart-canvas-wrap">
+                        <canvas id="severityChart" height="210"></canvas>
+                    </div>
+
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:#ef4444"></span>
+                            Critical <strong>{{ critical }}</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:#f97316"></span>
+                            High <strong>{{ high }}</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:#f59e0b"></span>
+                            Medium <strong>{{ medium }}</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background:#10b981"></span>
+                            Low <strong>{{ low }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TYPE ANALYTICS -->
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>Indicator Analytics</h3>
+                        <p>Analysis records by available type</p>
+                    </div>
+                </div>
+
+                <div id="type-chart-data"
+                     data-ip="{{ ip_count|default:0 }}"
+                     data-url="{{ url_count|default:0 }}"
+                     data-files="{{ total_files_scanned|default:0 }}">
+
+                    <div class="type-bars">
+
+                        <div>
+                            <div class="type-bar-top">
+                                <span>IP Analysis</span>
+                                <strong>{{ ip_count }}</strong>
+                            </div>
+                            <div class="type-bar-track">
+                                <div class="type-bar-fill" data-type="ip"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="type-bar-top">
+                                <span>URL Analysis</span>
+                                <strong>{{ url_count }}</strong>
+                            </div>
+                            <div class="type-bar-track">
+                                <div class="type-bar-fill" data-type="url"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="type-bar-top">
+                                <span>File Scans</span>
+                                <strong>{{ total_files_scanned }}</strong>
+                            </div>
+                            <div class="type-bar-track">
+                                <div class="type-bar-fill" data-type="files"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SEVERITY + MONITORING -->
+    <section class="soc-section">
+        <div class="soc-grid-equal">
+
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>Severity Breakdown</h3>
+                        <p>Current database classifications</p>
+                    </div>
+                </div>
+
+                <div class="severity-list">
+                    <div class="severity-row">
+                        <span class="severity-line sev-critical"></span>
+                        <div class="severity-row-info">
+                            <span>Critical</span>
+                            <strong>{{ critical }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-line sev-high"></span>
+                        <div class="severity-row-info">
+                            <span>High</span>
+                            <strong>{{ high }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-line sev-medium"></span>
+                        <div class="severity-row-info">
+                            <span>Medium</span>
+                            <strong>{{ medium }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="severity-row">
+                        <span class="severity-line sev-low"></span>
+                        <div class="severity-row-info">
+                            <span>Low</span>
+                            <strong>{{ low }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>System Monitoring</h3>
+                        <p>Application capability and connection status</p>
+                    </div>
+                </div>
+
+                <div class="monitor-list">
+                    <div class="monitor-item">
+                        <span class="monitor-symbol">▦</span>
+                        <div class="monitor-info">
+                            <strong>Django Web Application</strong>
+                            <small>Dashboard application interface</small>
+                        </div>
+                        <span class="monitor-state">Configured</span>
+                    </div>
+
+                    <div class="monitor-item">
+                        <span class="monitor-symbol">▤</span>
+                        <div class="monitor-info">
+                            <strong>SQLite Database</strong>
+                            <small>Application data storage</small>
+                        </div>
+                        <span class="monitor-state">Configured</span>
+                    </div>
+
+                    <div class="monitor-item">
+                        <span class="monitor-symbol">⌘</span>
+                        <div class="monitor-info">
+                            <strong>Local Analysis Rules</strong>
+                            <small>IP and URL heuristic analysis</small>
+                        </div>
+                        <span class="monitor-state">Available</span>
+                    </div>
+
+                    <div class="monitor-item">
+                        <span class="monitor-symbol">◎</span>
+                        <div class="monitor-info">
+                            <strong>External Threat Intelligence</strong>
+                            <small>External reputation service</small>
+                        </div>
+                        <span class="monitor-state warning">Not connected</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- RECENT INCIDENTS -->
+    <section class="soc-section">
+        <div class="soc-panel">
+            <div class="soc-panel-header">
+                <div>
+                    <h3>Recent Security Activity</h3>
+                    <p>Latest recorded indicator analysis results</p>
+                </div>
+                <a href="{% url 'threats:reports' %}" class="panel-link">All Reports →</a>
+            </div>
+
+            {% if recent_threats %}
+            <div class="soc-table-wrap">
+                <table class="soc-table">
+                    <thead>
+                        <tr>
+                            <th>TYPE</th>
+                            <th>INDICATOR</th>
+                            <th>SEVERITY</th>
+                            <th>DATE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for threat in recent_threats %}
+                        <tr>
+                            <td>{{ threat.threat_type }}</td>
+                            <td>
+                                <span class="indicator-text" title="{{ threat.indicator }}">
+                                    {{ threat.indicator }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if threat.severity == "Critical" %}
+                                    <span class="severity-tag tag-critical">Critical</span>
+                                {% elif threat.severity == "High" %}
+                                    <span class="severity-tag tag-high">High</span>
+                                {% elif threat.severity == "Medium" %}
+                                    <span class="severity-tag tag-medium">Medium</span>
+                                {% elif threat.severity == "Low" %}
+                                    <span class="severity-tag tag-low">Low</span>
+                                {% else %}
+                                    <span class="severity-tag tag-other">{{ threat.severity }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ threat.created_at|date:"d M Y, H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="soc-empty">
+                No analysis records available yet.
+                <br>
+                <a href="{% url 'threats:analyze' %}" class="panel-link">Analyze your first indicator →</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- QUICK ACTIONS AND FILES -->
+    <section class="soc-section">
+        <div class="soc-grid-two">
+
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>Security Quick Actions</h3>
+                        <p>Access your analysis and management tools</p>
+                    </div>
+                </div>
+
+                <div class="soc-actions">
+                    <a href="{% url 'threats:analyze' %}" class="soc-action">
+                        <span class="action-icon kpi-blue">⌘</span>
+                        <span class="action-info">
+                            <strong>IP & URL Analysis</strong>
+                            <small>Inspect indicators</small>
+                        </span>
+                    </a>
+
+                    <a href="{% url 'threats:file_scan' %}" class="soc-action">
+                        <span class="action-icon kpi-cyan">▤</span>
+                        <span class="action-info">
+                            <strong>File Scanner</strong>
+                            <small>Generate SHA-256 hashes</small>
+                        </span>
+                    </a>
+
+                    <a href="{% url 'threats:ioc' %}" class="soc-action">
+                        <span class="action-icon kpi-purple">◉</span>
+                        <span class="action-info">
+                            <strong>IoC Management</strong>
+                            <small>Manage indicators</small>
+                        </span>
+                    </a>
+
+                    <a href="{% url 'threats:reports' %}" class="soc-action">
+                        <span class="action-icon kpi-green">▧</span>
+                        <span class="action-info">
+                            <strong>Threat Reports</strong>
+                            <small>Review and export reports</small>
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="soc-panel">
+                <div class="soc-panel-header">
+                    <div>
+                        <h3>Recent File Scans</h3>
+                        <p>Latest stored file fingerprints</p>
+                    </div>
+                    <a href="{% url 'threats:file_scan' %}" class="panel-link">Open Scanner →</a>
+                </div>
+
+                {% if recent_files %}
+                <div class="soc-file-list">
+                    {% for file in recent_files %}
+                    <div class="soc-file">
+                        <span class="soc-file-icon">▤</span>
+                        <div class="soc-file-info">
+                            <strong title="{{ file.file_name }}">{{ file.file_name }}</strong>
+                            <small>
+                                SHA-256: {{ file.file_hash|truncatechars:24 }}
+                                · {{ file.created_at|date:"d M Y, H:i" }}
+                            </small>
+                        </div>
+                        <span class="file-status">{{ file.scan_status }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="soc-empty">
+                    No file scans recorded yet.
+                    <br>
+                    <a href="{% url 'threats:file_scan' %}" class="panel-link">Scan a file →</a>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="soc-footer">
+        ThreatIntel · Security Operations Center
+        <br>
+        Intel-Based Threat Detection System · 2026
+        <br>
+        Analysis classifications are based on configured local rules.
+    </footer>
+
+</div>
+
+<script>
+(function () {
+    const severityBox = document.getElementById("severity-chart-data");
+    const typeBox = document.getElementById("type-chart-data");
+
+    if (!severityBox || !typeBox) return;
+
+    const values = [
+        Number(severityBox.dataset.critical) || 0,
+        Number(severityBox.dataset.high) || 0,
+        Number(severityBox.dataset.medium) || 0,
+        Number(severityBox.dataset.low) || 0
+    ];
+
+    const colors = ["#ef4444", "#f97316", "#f59e0b", "#10b981"];
+    const canvas = document.getElementById("severityChart");
+
+    function drawSeverityChart() {
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width = 230;
+        const height = canvas.height = 230;
+        const total = values.reduce((sum, value) => sum + value, 0);
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = 83;
+        const thickness = 22;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#26364b";
+        ctx.lineWidth = thickness;
+        ctx.stroke();
+
+        if (total > 0) {
+            let startAngle = -Math.PI / 2;
+
+            values.forEach((value, index) => {
+                if (value <= 0) return;
+
+                const angle = (value / total) * Math.PI * 2;
+
+                ctx.beginPath();
+                ctx.arc(
+                    cx, cy, radius,
+                    startAngle,
+                    startAngle + angle
+                );
+                ctx.strokeStyle = colors[index];
+                ctx.lineWidth = thickness;
+                ctx.lineCap = "butt";
+                ctx.stroke();
+
+                startAngle += angle;
+            });
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 29px Arial";
+        ctx.fillText(total, cx, cy - 6);
+
+        ctx.fillStyle = "#8194ad";
+        ctx.font = "11px Arial";
+        ctx.fillText("INDICATORS", cx, cy + 18);
+    }
+
+    drawSeverityChart();
+
+    const typeValues = {
+        ip: Number(typeBox.dataset.ip) || 0,
+        url: Number(typeBox.dataset.url) || 0,
+        files: Number(typeBox.dataset.files) || 0
+    };
+
+    const maxValue = Math.max(
+        typeValues.ip,
+        typeValues.url,
+        typeValues.files,
+        1
+    );
+
+    document.querySelectorAll(".type-bar-fill").forEach(bar => {
+        const type = bar.dataset.type;
+        const value = typeValues[type] || 0;
+        bar.style.width = (value / maxValue * 100) + "%";
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,685 @@
+
+{% extends "base.html" %}
+
+{% block title %}Threat Reports | ThreatIntel{% endblock %}
+{% block page_heading %}Threat Intelligence Reports{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   THREAT REPORTS - PROFESSIONAL UI
+========================================= */
+
+.reports-page {
+    --rp-card: #ffffff;
+    --rp-text: #172033;
+    --rp-muted: #718096;
+    --rp-border: #e5eaf2;
+    --rp-primary: #2563eb;
+    color: var(--rp-text);
+    width: 100%;
+}
+
+.reports-page * {
+    box-sizing: border-box;
+}
+
+.reports-page h1,
+.reports-page h2,
+.reports-page h3,
+.reports-page p {
+    margin-top: 0;
+}
+
+.reports-page .rp-eyebrow {
+    color: var(--rp-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 9px;
+}
+
+.reports-page .rp-intro {
+    margin-bottom: 24px;
+}
+
+.reports-page .rp-intro h1 {
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 9px;
+}
+
+.reports-page .rp-intro p:last-child {
+    color: var(--rp-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* STATISTICS */
+
+.reports-page .rp-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.reports-page .rp-stat-card {
+    background: var(--rp-card);
+    border: 1px solid var(--rp-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
+    min-width: 0;
+}
+
+.reports-page .rp-stat-label {
+    color: var(--rp-muted);
+    font-size: 11px;
+    font-weight: 650;
+    margin-bottom: 11px;
+}
+
+.reports-page .rp-stat-value {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.reports-page .rp-stat-note {
+    color: var(--rp-muted);
+    font-size: 10px;
+}
+
+.reports-page .rp-critical {
+    border-top: 3px solid #dc2626;
+}
+
+.reports-page .rp-high {
+    border-top: 3px solid #ea580c;
+}
+
+.reports-page .rp-medium {
+    border-top: 3px solid #d97706;
+}
+
+.reports-page .rp-low {
+    border-top: 3px solid #16a34a;
+}
+
+/* PANELS */
+
+.reports-page .rp-panel {
+    background: var(--rp-card);
+    border: 1px solid var(--rp-border);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .035);
+}
+
+.reports-page .rp-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.reports-page .rp-panel-header h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.reports-page .rp-subtitle {
+    color: var(--rp-muted);
+    font-size: 12px;
+    margin-bottom: 0;
+}
+
+.reports-page .rp-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* FILTERS */
+
+.reports-page .rp-filter-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) minmax(160px, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    padding: 17px;
+    background: #f8fafc;
+    border: 1px solid var(--rp-border);
+    border-radius: 12px;
+}
+
+.reports-page .rp-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.reports-page .rp-form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.reports-page .rp-form-group input,
+.reports-page .rp-form-group select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--rp-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--rp-text);
+    font-size: 12px;
+    outline: none;
+}
+
+.reports-page .rp-form-group input:focus,
+.reports-page .rp-form-group select:focus {
+    border-color: var(--rp-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+/* BUTTONS */
+
+.reports-page .rp-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.reports-page .rp-button-primary {
+    background: var(--rp-primary);
+    color: white;
+    border: 1px solid var(--rp-primary);
+}
+
+.reports-page .rp-button-primary:hover {
+    background: #1d4ed8;
+}
+
+.reports-page .rp-button-secondary {
+    background: white;
+    color: #475569;
+    border: 1px solid var(--rp-border);
+}
+
+.reports-page .rp-button-secondary:hover {
+    background: #f8fafc;
+}
+
+/* EXPORT SECTION */
+
+.reports-page .rp-export-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 22px 0;
+}
+
+.reports-page .rp-export-text strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.reports-page .rp-export-text span {
+    color: var(--rp-muted);
+    font-size: 11px;
+}
+
+.reports-page .rp-export-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.reports-page .rp-csv-button {
+    background: #15803d;
+    border: 1px solid #15803d;
+    color: white;
+}
+
+.reports-page .rp-csv-button:hover {
+    background: #166534;
+}
+
+.reports-page .rp-pdf-button {
+    background: #fff;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+/* TABLE */
+
+.reports-page .rp-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--rp-border);
+    border-radius: 10px;
+}
+
+.reports-page .rp-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+}
+
+.reports-page .rp-table th {
+    background: #f8fafc;
+    color: #64748b;
+    padding: 14px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--rp-border);
+}
+
+.reports-page .rp-table td {
+    padding: 14px;
+    font-size: 11px;
+    color: #475569;
+    border-bottom: 1px solid var(--rp-border);
+    vertical-align: middle;
+}
+
+.reports-page .rp-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.reports-page .rp-indicator {
+    color: var(--rp-text) !important;
+    font-family: Consolas, monospace;
+    font-size: 11px !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 280px;
+}
+
+.reports-page .rp-type {
+    display: inline-block;
+    background: #f1f5f9;
+    color: #475569;
+    padding: 6px 9px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* SEVERITY */
+
+.reports-page .rp-severity {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.reports-page .rp-severity.severity-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.reports-page .rp-severity.severity-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.reports-page .rp-severity.severity-medium {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.reports-page .rp-severity.severity-low {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.reports-page .rp-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: var(--rp-muted) !important;
+}
+
+/* NOTICE */
+
+.reports-page .rp-notice {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+    padding: 17px 19px;
+    margin-bottom: 22px;
+}
+
+.reports-page .rp-notice strong {
+    color: #92400e;
+    font-size: 12px;
+}
+
+.reports-page .rp-notice p {
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 7px 0 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+    .reports-page .rp-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .reports-page .rp-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .reports-page .rp-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reports-page .rp-panel {
+        padding: 17px;
+    }
+
+    .reports-page .rp-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-page .rp-panel-header {
+        flex-direction: column;
+    }
+
+    .reports-page .rp-export-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .reports-page .rp-export-actions {
+        width: 100%;
+    }
+
+    .reports-page .rp-export-actions .rp-button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    .reports-page .rp-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="reports-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="rp-intro">
+        <p class="rp-eyebrow">SECURITY REPORTING MODULE</p>
+        <h1>Threat Intelligence Reports</h1>
+        <p>
+            Review, search, filter and export recorded IP address
+            and URL analysis results.
+        </p>
+    </div>
+
+    <!-- REPORT STATISTICS -->
+    <div class="rp-stats">
+
+        <div class="rp-stat-card">
+            <p class="rp-stat-label">Total Reports</p>
+            <h3 class="rp-stat-value">{{ total_reports|default:"0" }}</h3>
+            <span class="rp-stat-note">Matching records</span>
+        </div>
+
+        <div class="rp-stat-card rp-critical">
+            <p class="rp-stat-label">Critical Reports</p>
+            <h3 class="rp-stat-value">{{ critical_count|default:"0" }}</h3>
+            <span class="rp-stat-note">Critical severity</span>
+        </div>
+
+        <div class="rp-stat-card rp-high">
+            <p class="rp-stat-label">High Reports</p>
+            <h3 class="rp-stat-value">{{ high_count|default:"0" }}</h3>
+            <span class="rp-stat-note">High severity</span>
+        </div>
+
+        <div class="rp-stat-card rp-medium">
+            <p class="rp-stat-label">Medium Reports</p>
+            <h3 class="rp-stat-value">{{ medium_count|default:"0" }}</h3>
+            <span class="rp-stat-note">Medium severity</span>
+        </div>
+
+        <div class="rp-stat-card rp-low">
+            <p class="rp-stat-label">Low Reports</p>
+            <h3 class="rp-stat-value">{{ low_count|default:"0" }}</h3>
+            <span class="rp-stat-note">Low severity</span>
+        </div>
+
+    </div>
+
+    <!-- REPORT MANAGEMENT -->
+    <section class="rp-panel">
+
+        <div class="rp-panel-header">
+            <div>
+                <p class="rp-eyebrow">REPORT DATABASE</p>
+                <h2>Report Management</h2>
+                <p class="rp-subtitle">
+                    Search and filter recorded threat indicators.
+                </p>
+            </div>
+
+            <span class="rp-badge">REPORT CENTER</span>
+        </div>
+
+        <!-- FILTER FORM -->
+        <form
+            method="GET"
+            action="{% url 'threats:reports' %}"
+            class="rp-filter-form"
+        >
+
+            <div class="rp-form-group">
+                <label for="search">Search Indicator</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    value="{{ search }}"
+                    placeholder="Search IP address or URL..."
+                >
+            </div>
+
+            <div class="rp-form-group">
+                <label for="severity">Filter Severity</label>
+
+                <select name="severity" id="severity">
+                    <option value="">All Severities</option>
+
+                    <option value="Critical"
+                        {% if selected_severity == "Critical" %}selected{% endif %}>
+                        Critical
+                    </option>
+
+                    <option value="High"
+                        {% if selected_severity == "High" %}selected{% endif %}>
+                        High
+                    </option>
+
+                    <option value="Medium"
+                        {% if selected_severity == "Medium" %}selected{% endif %}>
+                        Medium
+                    </option>
+
+                    <option value="Low"
+                        {% if selected_severity == "Low" %}selected{% endif %}>
+                        Low
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="rp-button rp-button-primary">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'threats:reports' %}"
+               class="rp-button rp-button-secondary">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- EXPORT SECTION -->
+        <div class="rp-export-section">
+
+            <div class="rp-export-text">
+                <strong>Export Threat Reports</strong>
+                <span>Download your recorded reports in your preferred format.</span>
+            </div>
+
+            <div class="rp-export-actions">
+
+                <a
+                    href="{% url 'threats:export_reports' %}"
+                    class="rp-button rp-csv-button"
+                >
+                    Download CSV
+                </a>
+
+                <a
+                    href="{% url 'threats:export_pdf_reports' %}"
+                    class="rp-button rp-pdf-button"
+                >
+                    Download PDF
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- REPORT TABLE -->
+        <div class="rp-table-wrapper">
+
+            <table class="rp-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Threat Type</th>
+                        <th>Indicator</th>
+                        <th>Severity</th>
+                        <th>Malicious Flag</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for threat in threats %}
+
+                    <tr>
+
+                        <td>#{{ threat.id }}</td>
+
+                        <td>
+                            <span class="rp-type">
+                                {{ threat.threat_type }}
+                            </span>
+                        </td>
+
+                        <td class="rp-indicator">
+                            {{ threat.indicator }}
+                        </td>
+
+                        <td>
+                            <span class="rp-severity severity-{{ threat.severity|lower }}">
+                                {{ threat.severity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if threat.is_malicious %}
+                                <span class="rp-severity severity-critical">
+                                    Yes
+                                </span>
+                            {% else %}
+                                <span class="rp-severity severity-low">
+                                    Not Confirmed
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ threat.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="rp-empty">
+                            No threat reports found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- SECURITY NOTICE -->
+    <div class="rp-notice">
+        <strong>Security Information</strong>
+        <p>
+            These reports contain results from the configured local
+            analysis engine. Severity classifications are based on
+            screening rules and are not confirmed malware or phishing
+            verdicts.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

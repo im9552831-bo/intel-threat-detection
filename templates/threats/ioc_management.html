@@ -1,0 +1,786 @@
+
+{% extends "base.html" %}
+
+{% block title %}IoC Management | ThreatIntel{% endblock %}
+{% block page_heading %}Indicators of Compromise{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   IOC MANAGEMENT - PROFESSIONAL UI
+========================================= */
+
+.ioc-page {
+    --ioc-bg: #f5f7fb;
+    --ioc-card: #ffffff;
+    --ioc-text: #172033;
+    --ioc-muted: #718096;
+    --ioc-border: #e5eaf2;
+    --ioc-primary: #2563eb;
+    color: var(--ioc-text);
+    width: 100%;
+}
+
+.ioc-page * {
+    box-sizing: border-box;
+}
+
+.ioc-page h1,
+.ioc-page h2,
+.ioc-page h3,
+.ioc-page p {
+    margin-top: 0;
+}
+
+.ioc-page .ioc-eyebrow {
+    color: var(--ioc-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 9px;
+}
+
+.ioc-page .ioc-intro {
+    margin-bottom: 24px;
+}
+
+.ioc-page .ioc-intro h1 {
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 9px;
+}
+
+.ioc-page .ioc-intro p:last-child {
+    color: var(--ioc-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+/* STATISTICS */
+
+.ioc-page .ioc-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 23px;
+}
+
+.ioc-page .ioc-stat-card {
+    background: var(--ioc-card);
+    border: 1px solid var(--ioc-border);
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
+}
+
+.ioc-page .ioc-stat-label {
+    color: var(--ioc-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.ioc-page .ioc-stat-value {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.ioc-page .ioc-stat-note {
+    color: var(--ioc-muted);
+    font-size: 11px;
+}
+
+/* PANELS */
+
+.ioc-page .ioc-panel {
+    background: var(--ioc-card);
+    border: 1px solid var(--ioc-border);
+    border-radius: 15px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .035);
+}
+
+.ioc-page .ioc-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.ioc-page .ioc-panel-header h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.ioc-page .ioc-subtitle {
+    color: var(--ioc-muted);
+    font-size: 12px;
+    margin-bottom: 0;
+    line-height: 1.6;
+}
+
+/* BADGES */
+
+.ioc-page .ioc-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.ioc-page .ioc-label {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* FORM */
+
+.ioc-page .ioc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ioc-page .ioc-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ioc-page .ioc-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.ioc-page .ioc-form-group label {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ioc-page .ioc-form-group input,
+.ioc-page .ioc-form-group select,
+.ioc-page .ioc-form-group textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--ioc-border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ioc-text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: .2s ease;
+}
+
+.ioc-page .ioc-form-group input:focus,
+.ioc-page .ioc-form-group select:focus,
+.ioc-page .ioc-form-group textarea:focus {
+    border-color: var(--ioc-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+.ioc-page .ioc-form-group textarea {
+    resize: vertical;
+    min-height: 95px;
+}
+
+.ioc-page .ioc-help-text {
+    color: var(--ioc-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* BUTTONS */
+
+.ioc-page .ioc-primary-btn,
+.ioc-page .ioc-secondary-btn,
+.ioc-page .ioc-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ioc-page .ioc-primary-btn {
+    margin-top: 20px;
+    border: 1px solid var(--ioc-primary);
+    background: var(--ioc-primary);
+    color: #fff;
+}
+
+.ioc-page .ioc-primary-btn:hover,
+.ioc-page .ioc-search-btn:hover {
+    background: #1d4ed8;
+}
+
+.ioc-page .ioc-search-btn {
+    border: 1px solid var(--ioc-primary);
+    background: var(--ioc-primary);
+    color: white;
+}
+
+.ioc-page .ioc-secondary-btn {
+    border: 1px solid var(--ioc-border);
+    background: #fff;
+    color: #475569;
+}
+
+/* SEARCH */
+
+.ioc-page .ioc-search-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.ioc-page .ioc-search-form input,
+.ioc-page .ioc-search-form select {
+    min-width: 150px;
+    flex: 1;
+    padding: 11px 13px;
+    border: 1px solid var(--ioc-border);
+    border-radius: 9px;
+    font-size: 12px;
+    outline: none;
+    background: #fff;
+    color: var(--ioc-text);
+}
+
+.ioc-page .ioc-search-form input:focus,
+.ioc-page .ioc-search-form select:focus {
+    border-color: var(--ioc-primary);
+}
+
+/* TABLE */
+
+.ioc-page .ioc-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ioc-page .ioc-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.ioc-page .ioc-table th {
+    padding: 13px;
+    text-align: left;
+    background: #f8fafc;
+    color: #64748b;
+    border-bottom: 1px solid var(--ioc-border);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.ioc-page .ioc-table td {
+    padding: 14px 13px;
+    border-bottom: 1px solid var(--ioc-border);
+    color: #475569;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.ioc-page .ioc-table tr:last-child td {
+    border-bottom: none;
+}
+
+.ioc-page .ioc-value {
+    max-width: 250px;
+    color: var(--ioc-text) !important;
+    font-family: Consolas, monospace;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.ioc-page .ioc-type-badge {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #f1f5f9;
+    border-radius: 7px;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* SEVERITY */
+
+.ioc-page .ioc-severity,
+.ioc-page .ioc-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ioc-page .ioc-severity.critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.ioc-page .ioc-severity.high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.ioc-page .ioc-severity.medium {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.ioc-page .ioc-severity.low {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ioc-page .ioc-status.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ioc-page .ioc-status.inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* ACTIONS */
+
+.ioc-page .ioc-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ioc-page .ioc-actions form {
+    margin: 0;
+}
+
+.ioc-page .ioc-action-btn {
+    border: 1px solid var(--ioc-border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    background: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ioc-page .ioc-toggle-btn {
+    color: #2563eb;
+}
+
+.ioc-page .ioc-delete-btn {
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.ioc-page .ioc-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: var(--ioc-muted) !important;
+}
+
+/* SECURITY NOTICE */
+
+.ioc-page .ioc-disclaimer {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+    padding: 17px 19px;
+    margin-bottom: 22px;
+}
+
+.ioc-page .ioc-disclaimer strong {
+    color: #92400e;
+    font-size: 12px;
+}
+
+.ioc-page .ioc-disclaimer p {
+    color: #92400e;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 7px 0 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .ioc-page .ioc-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .ioc-page .ioc-panel {
+        padding: 18px;
+    }
+
+    .ioc-page .ioc-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ioc-page .ioc-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .ioc-page .ioc-panel-header {
+        flex-direction: column;
+    }
+
+    .ioc-page .ioc-search-form {
+        flex-direction: column;
+    }
+
+    .ioc-page .ioc-search-form input,
+    .ioc-page .ioc-search-form select,
+    .ioc-page .ioc-search-btn,
+    .ioc-page .ioc-secondary-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="ioc-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <div class="ioc-intro">
+        <p class="ioc-eyebrow">THREAT INTELLIGENCE MODULE</p>
+        <h1>IoC Management Center</h1>
+        <p>
+            Manage and organize suspicious IP addresses, URLs,
+            domains and file hashes in your local threat database.
+        </p>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="ioc-stats">
+
+        <div class="ioc-stat-card">
+            <p class="ioc-stat-label">Total Indicators</p>
+            <h2 class="ioc-stat-value">{{ total_iocs }}</h2>
+            <span class="ioc-stat-note">Stored IoC records</span>
+        </div>
+
+        <div class="ioc-stat-card">
+            <p class="ioc-stat-label">IP Addresses</p>
+            <h2 class="ioc-stat-value">{{ ip_ioc_count }}</h2>
+            <span class="ioc-stat-note">Registered IP indicators</span>
+        </div>
+
+        <div class="ioc-stat-card">
+            <p class="ioc-stat-label">Module Status</p>
+            <h2 class="ioc-stat-value">Active</h2>
+            <span class="ioc-stat-note">Local IoC database</span>
+        </div>
+
+    </div>
+
+    <!-- ADD INDICATOR -->
+    <section class="ioc-panel">
+
+        <div class="ioc-panel-header">
+            <div>
+                <p class="ioc-eyebrow">INDICATOR REGISTRATION</p>
+                <h2>Add New Indicator</h2>
+                <p class="ioc-subtitle">
+                    Register an IP, URL, domain or SHA-256 fingerprint.
+                </p>
+            </div>
+
+            <span class="ioc-label">NEW IOC</span>
+        </div>
+
+        <form method="POST" class="ioc-form">
+            {% csrf_token %}
+
+            <div class="ioc-form-grid">
+
+                <div class="ioc-form-group">
+                    <label for="indicator_type">Indicator Type</label>
+
+                    <select name="indicator_type"
+                            id="indicator_type"
+                            required>
+                        <option value="">Select Indicator Type</option>
+                        <option value="IP">IP Address</option>
+                        <option value="URL">URL</option>
+                        <option value="DOMAIN">Domain</option>
+                        <option value="HASH">SHA-256 Hash</option>
+                    </select>
+                </div>
+
+                <div class="ioc-form-group">
+                    <label for="ioc_value">Indicator Value</label>
+
+                    <input
+                        type="text"
+                        name="value"
+                        id="ioc_value"
+                        placeholder="Enter IP, URL, domain or hash"
+                        maxlength="500"
+                        required
+                    >
+
+                    <span class="ioc-help-text">
+                        Enter the exact indicator value to register.
+                    </span>
+                </div>
+
+                <div class="ioc-form-group">
+                    <label for="severity">Severity</label>
+
+                    <select name="severity" id="severity" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="ioc-form-group">
+                    <label for="source">Source</label>
+
+                    <input
+                        type="text"
+                        name="source"
+                        id="source"
+                        placeholder="Example: Manual Entry"
+                        maxlength="200"
+                    >
+                </div>
+
+                <div class="ioc-form-group full-width">
+                    <label for="description">Description</label>
+
+                    <textarea
+                        name="description"
+                        id="description"
+                        rows="3"
+                        placeholder="Enter indicator details..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <button type="submit" class="ioc-primary-btn">
+                + Add Indicator
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- STORED INDICATORS -->
+    <section class="ioc-panel">
+
+        <div class="ioc-panel-header">
+            <div>
+                <p class="ioc-eyebrow">DATABASE MANAGEMENT</p>
+                <h2>Stored Indicators</h2>
+                <p class="ioc-subtitle">
+                    Search, filter and manage registered indicators.
+                </p>
+            </div>
+
+            <span class="ioc-badge">
+                {{ total_iocs }} TOTAL
+            </span>
+        </div>
+
+        <!-- SEARCH -->
+        <form method="GET" class="ioc-search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search indicator value..."
+                value="{{ search }}"
+            >
+
+            <select name="type">
+                <option value="">All Indicator Types</option>
+
+                <option value="IP"
+                    {% if selected_type == "IP" %}selected{% endif %}>
+                    IP Address
+                </option>
+
+                <option value="URL"
+                    {% if selected_type == "URL" %}selected{% endif %}>
+                    URL
+                </option>
+
+                <option value="DOMAIN"
+                    {% if selected_type == "DOMAIN" %}selected{% endif %}>
+                    Domain
+                </option>
+
+                <option value="HASH"
+                    {% if selected_type == "HASH" %}selected{% endif %}>
+                    SHA-256 Hash
+                </option>
+            </select>
+
+            <button type="submit" class="ioc-search-btn">
+                Search
+            </button>
+
+            <a href="{% url 'threats:ioc' %}"
+               class="ioc-secondary-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <!-- TABLE -->
+        <div class="ioc-table-wrapper">
+
+            <table class="ioc-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Indicator Value</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Status</th>
+                        <th>Date Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in indicators %}
+
+                    <tr>
+
+                        <td>{{ forloop.counter }}</td>
+
+                        <td>
+                            <span class="ioc-type-badge">
+                                {{ item.get_indicator_type_display }}
+                            </span>
+                        </td>
+
+                        <td class="ioc-value">
+                            {{ item.value }}
+                        </td>
+
+                        <td>
+                            <span class="ioc-severity {{ item.severity|lower }}">
+                                {{ item.severity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.source|default:"Manual Entry" }}
+                        </td>
+
+                        <td>
+                            {% if item.is_active %}
+                                <span class="ioc-status active">Active</span>
+                            {% else %}
+                                <span class="ioc-status inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ item.created_at|date:"d M Y, H:i" }}
+                        </td>
+
+                        <td class="ioc-actions">
+
+                            <form method="POST"
+                                  action="{% url 'threats:toggle_ioc' item.id %}">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="ioc-action-btn ioc-toggle-btn">
+                                    {% if item.is_active %}
+                                        Deactivate
+                                    {% else %}
+                                        Activate
+                                    {% endif %}
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'threats:delete_ioc' item.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this indicator?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="ioc-action-btn ioc-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="ioc-empty">
+                            No indicators found. Add your first IoC above.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- SECURITY NOTICE -->
+    <div class="ioc-disclaimer">
+        <strong>Security Notice</strong>
+        <p>
+            These indicators are manually stored records.
+            Their presence in this database does not independently
+            confirm that an IP address, URL, domain or file hash
+            is malicious.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}
