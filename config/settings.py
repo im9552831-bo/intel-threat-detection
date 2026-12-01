@@ -12,13 +12,12 @@ SECRET_KEY = os.environ.get(
 )
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
-
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "intel-threat-detection-1.onrender.com",
+    "intel-threat-detection-2.onrender.com",
+    "ntel-threat-detection-new.vercel.app",
 ]
-
 # Also allow additional hosts configured through Render
 ALLOWED_HOSTS += [
     host.strip()
@@ -26,11 +25,8 @@ ALLOWED_HOSTS += [
     if host.strip() and host.strip() not in ALLOWED_HOSTS
 ]
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
-    if origin.strip()
+    "https://ntel-threat-detection-new.vercel.app",
 ]
-
 # Applications
 INSTALLED_APPS = [
     "django.contrib.admin",
