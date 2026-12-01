@@ -91,6 +91,7 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## Live Deployment
 
-**Hosted Application:** https://intel-threat-detection-1.onrender.com
+**Hosted Application:** https://intel-threat-detection-2.onrender.com
+
 
 ## Security and Limit
