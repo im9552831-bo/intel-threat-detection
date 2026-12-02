@@ -1,391 +1,208 @@
 # 🛡️ Intel-Based Threat Detection System
 
-An intelligent, web-based cybersecurity application built with Python and Django to analyze suspicious IP addresses, URLs, and uploaded files. The system provides a centralized security dashboard, threat classification, indicator management, and downloadable security reports.
+An intelligent web-based cybersecurity application built using **Python and Django** to analyze suspicious indicators, identify potential threats, and manage security reports through a centralized dashboard.
 
-**Live Demo:**
-- **Render:** https://intel-threat-detection-2.onrender.com
-- **Vercel:** [https://ntel-threat-detection-new.vercel.app/](https://ntel-threat-detection-new.vercel.app/)
-**GitHub Repository:** https://github.com/im9552831-bo/intel-threat-detection
+## 🌐 Live Demo & Repository
 
----
+- **Render Deployment:** [Open Live Application](https://intel-threat-detection-2.onrender.com)
+- **Vercel Deployment:** [Open Vercel Application](https://ntel-threat-detection-new.vercel.app)
+- **GitHub Repository:** [View Source Code](https://github.com/im9552831-bo/intel-threat-detection)
 
-## 📌 1. Project Overview
+## 📌 Project Overview
 
-The Intel-Based Threat Detection System is a web-based cybersecurity application designed to help users examine potentially suspicious digital indicators.
+The Intel-Based Threat Detection System is a web application designed to help users analyze potentially suspicious IP addresses, URLs, and files.
 
-The application provides tools for analyzing IP addresses, identifying suspicious URL patterns, calculating file hashes, managing indicators of compromise, and generating security reports.
+It provides a centralized security dashboard where users can submit indicators, review analysis results, monitor threat severity, and download reports.
 
-It offers a centralized dashboard where users can review analysis results and monitor recorded security indicators.
+The application uses rule-based analysis and indicator metadata to provide preliminary security insights.
 
-## 🎯 2. Project Objectives
+## ✨ Key Features
 
-- Develop a web-based cybersecurity monitoring platform.
-- Analyze IP addresses and identify suspicious characteristics.
-- Detect potentially suspicious URL patterns.
-- Calculate SHA-256 hashes of uploaded files.
-- Classify indicators using heuristic risk assessment.
-- Maintain records of analyzed indicators.
-- Generate downloadable security reports.
-- Provide a professional and user-friendly dashboard.
+- **User Authentication:** User registration and login.
+- **Security Dashboard:** Overview of analyzed indicators and threat severity.
+- **IP Address Analysis:** Validate and inspect IPv4 addresses.
+- **URL Analysis:** Identify suspicious URL patterns and potential risks.
+- **File Scanning:** Calculate SHA-256 file hashes and store scan records.
+- **Threat Management:** Store and review analyzed indicators.
+- **Severity Classification:** Categorize findings as Critical, High, Medium, or Low.
+- **Report Generation:** Review reports and export records as CSV or PDF.
+- **Database Integration:** SQLite for local development and PostgreSQL for production.
 
-## ✨ 3. Key Features
+## 🧰 Technologies Used
 
-### 🔐 User Authentication
-- User registration.
-- Secure login and logout.
-- User authentication and protected dashboard access.
-
-### 📊 Security Dashboard
-- Total recorded threats.
-- Critical, High, Medium and Low severity indicators.
-- IP and URL indicator statistics.
-- File scanning statistics.
-- Recent threat activity.
-
-### 🌐 IP Address Analysis
-- IPv4 address validation.
-- IP address classification.
-- Basic network-related information.
-- Risk and severity classification.
-- Analysis result storage.
-
-### 🔗 URL Analysis
-- URL structure analysis.
-- Detection of suspicious URL patterns.
-- Identification of unencrypted HTTP connections.
-- Suspicious keyword identification.
-- Risk score and severity classification.
-
-### 📁 File Scanning
-- File upload and analysis.
-- SHA-256 hash calculation.
-- File metadata collection.
-- File scan result storage.
-- Hash-based record management.
-
-### 🚨 Indicator of Compromise (IoC) Management
-- Record suspicious indicators.
-- Manage threat-related information.
-- Maintain indicator records for review.
-
-### 📄 Security Reports
-- View recorded security indicators.
-- Search and review reports.
-- Download reports in CSV format.
-- Generate PDF reports.
-
-## 🛠️ 4. Technologies Used
-
-| Category | Technology |
+| Technology | Purpose |
 |---|---|
-| Programming Language | Python |
-| Backend Framework | Django 6.1.3 |
-| Frontend | HTML5, CSS3, JavaScript |
-| Database (Local) | SQLite |
-| Database (Production) | PostgreSQL |
-| Web Server | Gunicorn |
-| Static File Handling | WhiteNoise |
-| Database Configuration | dj-database-url |
-| PDF Generation | ReportLab |
-| Version Control | Git |
-| Code Hosting | GitHub |
-| Deployment | Render and Vercel |
+| Python | Backend programming |
+| Django | Web framework |
+| HTML5 | Page structure |
+| CSS3 | User interface styling |
+| JavaScript | Frontend interactions |
+| SQLite | Local database |
+| PostgreSQL | Production database |
+| Git & GitHub | Version control |
+| Render | Application hosting |
+| Vercel | Application deployment |
 
-## 🏗️ 5. System Architecture
-
-The application follows a Django-based web architecture.
-
-```text
-             USER
-               |
-               v
-        WEB APPLICATION
-               |
-               v
-        DJANGO BACKEND
-               |
-       +-------+-------+
-       |       |       |
-       v       v       v
-   Accounts Dashboard Threats
-                       |
-                       v
-                Analysis Modules
-                       |
-              +--------+--------+
-              |        |        |
-              v        v        v
-             IP       URL      File
-          Analysis  Analysis  Scanning
-              |        |        |
-              +--------+--------+
-                       |
-                       v
-                  DATABASE
-                       |
-                       v
-                SECURITY REPORTS
-                  CSV / PDF
-```
-
-## 📂 6. Project Structure
+## 🏗️ Project Structure
 
 ```text
 intel-threat-detection/
 │
-├── accounts/
-│   ├── migrations/
-│   ├── views.py
-│   ├── urls.py
-│   └── models.py
+├── accounts/          # User authentication
+├── config/            # Django project configuration
+├── dashboard/         # Security dashboard
+├── networking/        # IP and URL analysis modules
+├── threats/           # Threat analysis and reports
+├── templates/         # HTML templates
+├── static/            # CSS, JavaScript and static assets
 │
-├── config/
-│   ├── settings.py
-│   ├── urls.py
-│   ├── wsgi.py
-│   └── asgi.py
-│
-├── dashboard/
-│   ├── views.py
-│   ├── urls.py
-│   └── models.py
-│
-├── threats/
-│   ├── migrations/
-│   ├── views.py
-│   ├── models.py
-│   └── urls.py
-│
-├── networking/
-│   ├── ip_analyzer.py
-│   ├── url_analyzer.py
-│   └── virustotal.py
-│
-├── templates/
-│   ├── accounts/
-│   ├── dashboard/
-│   ├── threats/
-│   └── base.html
-│
-├── static/
-│
-├── requirements.txt
 ├── manage.py
+├── requirements.txt
 ├── README.md
 └── .gitignore
 ```
 
-*The structure above describes the main project components; individual files may vary as the project develops.*
+## ⚙️ Installation and Setup
 
-## ⚙️ 7. Installation and Setup
-
-### Prerequisites
-
-Install the following:
-
-- Python 3.12 or later
-- Git
-- Visual Studio Code (recommended)
-
-### Step 1: Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/im9552831-bo/intel-threat-detection.git
 ```
 
-### Step 2: Open the project directory
+### 2. Navigate to the Project Folder
 
 ```bash
 cd intel-threat-detection
 ```
 
-### Step 3: Create a virtual environment
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-### Step 4: Activate the virtual environment
+### 4. Activate the Virtual Environment
 
 **Windows PowerShell:**
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+venv\Scripts\Activate.ps1
 ```
 
-### Step 5: Install dependencies
+### 5. Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### Step 6: Configure environment variables
-
-Create a `.env` file in the project root for local configuration.
-
-Example:
-
-```env
-DJANGO_SECRET_KEY=your-secret-key
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-DATABASE_URL=
-```
-
-Never upload your `.env` file or real credentials to GitHub.
-
-### Step 7: Apply database migrations
+### 6. Apply Database Migrations
 
 ```bash
-python manage.py makemigrations
 python manage.py migrate
 ```
 
-### Step 8: Create an administrator account (optional)
+### 7. Create an Administrator Account (Optional)
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### Step 9: Start the development server
+### 8. Run the Development Server
 
 ```bash
 python manage.py runserver
 ```
 
-Open:
+Open your browser:
 
+```text
 http://127.0.0.1:8000/
+```
 
-## 🗄️ 8. Database Configuration
+## 🔍 Application Modules
 
-The application supports two database configurations:
+### 1. IP Address Analyzer
 
-**Development:**
-- SQLite database.
-- Local database storage.
+- Validates IPv4 addresses.
+- Provides preliminary IP information.
+- Displays a severity assessment.
+- Supports basic IP analysis.
 
-**Production:**
-- PostgreSQL database.
-- Configured through the `DATABASE_URL` environment variable.
-- Uses `dj-database-url` for database configuration.
+### 2. URL Analyzer
 
-The production database must be configured separately in the hosting platform.
+- Examines URL structure.
+- Checks suspicious keywords and patterns.
+- Identifies potentially unsafe HTTP connections.
+- Generates heuristic risk assessments.
 
-## 🚀 9. Deployment
+### 3. File Scanner
 
-### Render Deployment
+- Calculates SHA-256 file hashes.
+- Stores file scan information.
+- Maintains scan records for review.
 
-The project is deployed on Render.
+### 4. Security Dashboard
 
-Live URL:
+- Displays total analyzed indicators.
+- Shows threat severity statistics.
+- Provides recent threat activity.
+- Displays file scanning information.
 
-https://intel-threat-detection-2.onrender.com
+### 5. Reports Module
 
-Production configuration includes:
-- Python runtime.
-- Gunicorn application server.
-- PostgreSQL database.
-- WhiteNoise static file serving.
-- Environment-based Django settings.
-- Database migrations during startup.
+- Displays recorded threat information.
+- Supports reviewing report records.
+- Provides CSV and PDF report downloads.
 
-### Vercel Deployment
+## 🔐 Security and Analysis Notes
 
-A Vercel deployment URL has also been created:
+This application provides preliminary threat analysis for educational and demonstration purposes.
 
-https://intel-threat-detection-theta.vercel.app
+- IP reputation is not verified against a live external threat-intelligence database.
+- URL risk assessment uses heuristic rules rather than a complete malware or phishing detection engine.
+- File scanning currently calculates SHA-256 hashes and stores metadata; it does not independently detect malware.
+- Severity classifications are generated using application-defined rules.
 
-Vercel deployment uses the GitHub repository.
+The results should not be treated as a substitute for professional cybersecurity analysis.
 
-**Note:** The Vercel URL has been created, but complete application functionality and database connectivity on Vercel should be tested separately. Render is the confirmed deployment with successful migration and server startup logs.
+## 🌍 Deployment
 
-## 🔍 10. Threat Analysis Methodology
+The application is configured for deployment using:
 
-The application uses basic analysis techniques to examine indicators.
+- **Render:** Django application hosting with PostgreSQL database support.
+- **Vercel:** Application deployment.
 
-| Analysis Type | Method |
-|---|---|
-| IP Analysis | Address validation and classification |
-| URL Analysis | URL structure and suspicious-pattern checks |
-| File Analysis | File metadata and SHA-256 hash calculation |
-| Severity Assessment | Heuristic risk classification |
-| Reporting | Stored analysis records and report generation |
+Production deployments should use environment variables for sensitive settings, configure allowed hosts and trusted origins, and protect database credentials.
 
-Severity levels:
+## 🔮 Future Enhancements
 
-- **Critical:** High heuristic risk.
-- **High:** Significant suspicious characteristics.
-- **Medium:** Moderate suspicious characteristics.
-- **Low:** Low heuristic risk.
-
-These labels represent the application's analysis results, not independently verified threat intelligence.
-
-## 🔒 11. Security Considerations
-
-- User authentication protects restricted application pages.
-- Django password hashing is used for account passwords.
-- Environment variables are used for production secrets.
-- Production deployment should use HTTPS.
-- Database credentials should never be committed to GitHub.
-- Uploaded files should be handled carefully.
-- Debug mode should remain disabled in production.
-
-## ⚠️ 12. Project Limitations
-
-The current application is an educational cybersecurity analysis project.
-
-- IP reputation is not independently verified against a live threat intelligence database.
-- URL analysis uses heuristic rules and does not guarantee phishing detection.
-- File scanning calculates hashes and collects metadata; it does not establish whether a file contains malware.
-- No full antivirus engine is currently integrated.
-- No YARA-based malware detection is currently integrated.
-- External VirusTotal integration is not required for the current application.
-
-Analysis results should not be treated as definitive security verdicts.
-
-## 🔮 13. Future Enhancements
-
-Potential improvements include:
-
-- Integration with trusted external threat intelligence feeds.
+- Integration with external threat-intelligence APIs.
 - Advanced malware detection.
-- YARA rule-based file analysis.
-- Real-time network monitoring.
-- Machine learning-based threat classification.
+- YARA-based file analysis.
+- Real-time threat monitoring.
 - Advanced security analytics.
-- Interactive charts and visualizations.
-- Automated threat notifications.
-- Improved audit logging.
-- Role-based access control.
+- Improved dashboard visualizations.
+- Automated threat alerts.
 
-## 🎓 14. Project Information
+## 🎓 Project Information
 
-| Field | Details |
-|---|---|
-| Project Title | Intel-Based Threat Detection System |
-| Project Type | Web-Based Cybersecurity Application |
-| Domain | Cybersecurity |
-| Backend | Python and Django |
-| Frontend | HTML, CSS and JavaScript |
-| Database | SQLite and PostgreSQL |
-| Deployment | Render and Vercel |
-| Version Control | Git and GitHub |
+**Project Title:** Intel-Based Threat Detection System
 
-## 👨‍💻 15. Developer
+**Domain:** Cybersecurity
+
+**Backend:** Python and Django
+
+**Database:** PostgreSQL / SQLite
+
+**Project Type:** Academic Cybersecurity Project
+
+## 👨‍💻 Author
 
 **Muhammad Ibrahim**
 
-B.Tech – Computer Science Engineering (Artificial Intelligence and Machine Learning)
-
-GitHub: https://github.com/im9552831-bo
-
-## 📜 16. License
-
-This project is developed for educational and academic purposes.
-
-You may adapt the project for learning and research with appropriate attribution.
+B.Tech – Computer Science Engineering (AI & ML)
 
 ---
 
-**Intel-Based Threat Detection System — Building a Safer Digital Environment.**
+⭐ If you find this project useful, consider giving the repository a star!
