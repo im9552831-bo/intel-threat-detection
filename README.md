@@ -4,8 +4,7 @@ An intelligent, web-based cybersecurity application built with Python and Django
 
 **Live Demo:**
 - **Render:** https://intel-threat-detection-2.onrender.com
-- **Vercel:** https://intel-threat-detection-theta.vercel.app
-
+- **Vercel:** [https://ntel-threat-detection-new.vercel.app/](https://ntel-threat-detection-new.vercel.app/)
 **GitHub Repository:** https://github.com/im9552831-bo/intel-threat-detection
 
 ---
