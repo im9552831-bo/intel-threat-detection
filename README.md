@@ -199,7 +199,7 @@ Production deployments should use environment variables for sensitive settings, 
 
 ## 👨‍💻 Author
 
-**Muhammad Ibrahim**
+**SANDEEP KUMAR SANKARAGUTHAM**
 
 B.Tech – Computer Science Engineering (AI & ML)
 
