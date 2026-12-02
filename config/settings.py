@@ -17,6 +17,7 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "intel-threat-detection-2.onrender.com",
     "ntel-threat-detection-new.vercel.app",
+    "intel-threat-detection-xnak.vercel.app",
 ]
 # Also allow additional hosts configured through Render
 ALLOWED_HOSTS += [
@@ -26,6 +27,7 @@ ALLOWED_HOSTS += [
 ]
 CSRF_TRUSTED_ORIGINS = [
     "https://ntel-threat-detection-new.vercel.app",
+    "https://intel-threat-detection-xnak.vercel.app",
 ]
 # Applications
 INSTALLED_APPS = [
